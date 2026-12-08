@@ -127,6 +127,7 @@ select,input[type=number],input[type=text]{font:inherit;color:var(--fg);backgrou
 @media (max-width:900px){.kpis{grid-template-columns:repeat(2,1fr)}}
 @media (max-width:640px){.slider{grid-template-columns:110px 1fr 34px}.sbc{padding:8px 10px}.sbm{min-width:56px}.kpis{grid-template-columns:1fr 1fr}.kv{font-size:17px}}
 @media print{body{background:#fff}.mast{background:#fff;color:#000;border-bottom:2px solid #000}.mast h1,.eyebrow{color:#000}.chips,nav{display:none}.panel,.kpi,.tk{break-inside:avoid}}
+.pl{margin:3px 0 0;padding-left:18px}.pl li{margin:1px 0}
 </style>
 
 </head>
@@ -484,14 +485,14 @@ function vPath(w){
   var Wt=state.w, R=Math.max(Wt.reg,w), N=state.teams.length, spots=Math.min(Wt.spots,N), rows=at(w).rows;
   if(R-w!==1||!SCHED[R]) return '';
   var m=schedModel(w), games=SCHED[R].map(function(pq){ return {a:pq[0],b:pq[1],pa:winProb(m,pq[0],pq[1])}; });
-  var w0=[], pf=[]; rows.forEach(function(r){ w0[r.i]=r.wins+r.ties/2; pf[r.i]=r.pf+m[r.i].mu; });
+  var w0=[], pf=[], pfc=[]; rows.forEach(function(r){ w0[r.i]=r.wins+r.ties/2; pf[r.i]=r.pf+m[r.i].mu; pfc[r.i]=r.pf; });
   var G=games.length, sc=[], ids=[]; for(var q=0;q<N;q++) ids.push(q);
   for(var mask=0;mask<(1<<G);mask++){
     var wins=w0.slice(), p=1, res=[];
     games.forEach(function(g,gi){ var bt=(mask>>gi)&1; res[gi]=bt; if(bt===0){ wins[g.a]+=1; p*=g.pa; } else { wins[g.b]+=1; p*=1-g.pa; } });
     var ord=ids.slice().sort(function(x,y){ return wins[y]-wins[x]||pf[y]-pf[x]; }), est=[]; ord.forEach(function(t,pos){ est[t]=pos<spots; });
     var st=[]; ids.forEach(function(i){ var A=0,B=0; ids.forEach(function(j){ if(j===i) return; if(wins[j]>wins[i]) A++; else if(wins[j]===wins[i]) B++; }); st[i]=(A+B+1<=spots)?2:(A+1>spots)?0:1; });
-    sc.push({p:p,res:res,st:st,est:est});
+    sc.push({p:p,res:res,st:st,est:est,wins:wins.slice()});
   }
   function pc(x){ return pctTxt(x); }
   function nm(i){ return esc(state.teams[i].name); }
@@ -501,31 +502,40 @@ function vPath(w){
     var P=tot?hit/tot:0;
     if(all2) return {t:win?'<span class="pos"><b>Clinches</b></span>':'<span class="pos">Still in with a loss</span>',P:1,def:true};
     if(all0) return {t:win?'<span class="neg">Out even with a win</span>':'<span class="neg"><b>Eliminated</b></span>',P:0,def:true};
-    function need(arr){ var cs=[], cl=[]; games.forEach(function(g,gi){ if(gi===og) return; [0,1].forEach(function(r){ if(arr.length&&arr.every(function(s0){return s0.res[gi]===r;})){ cl.push([gi,r]); cs.push(nm(r===0?g.a:g.b)+' beats '+nm(r===0?g.b:g.a)); } }); }); return {cs:cs,cl:cl}; }
-    var ok=list.filter(function(s0){return s0.st[i]>=1;}), txt;
+    function need(arr){ var cs=[], cl=[]; games.forEach(function(g,gi){ if(gi===og) return; [0,1].forEach(function(r){ if(arr.length&&arr.every(function(s0){return s0.res[gi]===r;})){ cl.push([gi,r]); cs.push({w:nm(r===0?g.a:g.b),l:nm(r===0?g.b:g.a)}); } }); }); return {cs:cs,cl:cl}; }
+    function ul(items){ return '<ul class="pl">'+items.map(function(x){return '<li>'+x+'</li>';}).join('')+'</ul>'; }
+    var lab=P>=0.95?'Very likely in':P>=0.7?'Likely in':P>=0.3?'Toss-up':'Long shot';
+    function fav(arr){ var best=null; arr.forEach(function(s0){ if(s0.st[i]!==1) return; var wn=s0.wins, A=0, grp=[]; ids.forEach(function(j){ if(j===i) return; if(wn[j]>wn[i]) A++; else if(wn[j]===wn[i]) grp.push(j); }); var t=grp.length+1, sl=spots-A, need=t-sl; if(need<=0) return; var ds=grp.map(function(j){ return {j:j,d:pfc[j]-pfc[i]}; }).sort(function(x,y){return x.d-y.d;}).slice(0,need), hard=ds[ds.length-1]; if(!best||hard.d>best.d) best=hard; }); if(!best) return ''; return best.d>0?' <span class="sub">('+nm(i)+' must outscore '+nm(best.j)+' by more than '+f1(best.d)+' points in week '+R+')</span>':' <span class="sub">('+nm(i)+' leads '+nm(best.j)+' by '+f1(-best.d)+' points, so is safe unless outscored by more than that)</span>'; }
+    var ok=list.filter(function(s0){return s0.st[i]>=1;}), html;
     if(ok.length===list.length){
       var nd=list.filter(function(s0){return s0.st[i]===1;}), r1=need(nd);
-      txt=r1.cs.length?'Safe unless '+r1.cs.join(' and ')+', then a points tiebreak':'Safe, but a points tiebreak decides some outcomes';
+      if(r1.cs.length){
+        var safe=r1.cs.map(function(c){return c.l+' beats '+c.w;}).join(' or ');
+        var both=r1.cs.map(function(c){return c.w;}).join(' and ');
+        html='<b>'+lab+'</b>'+ul(['In if '+safe,(r1.cs.length>1?'If '+both+' '+(r1.cs.length===2?'both':'all')+' win, points break the tie':'If '+r1.cs[0].w+' wins, points break the tie')+fav(nd)]);
+      } else html='<b>'+lab+'</b>'+ul(['Some outcomes are decided on points']);
     } else {
       var r2=need(ok), sub=list.filter(function(s0){ return r2.cl.every(function(c){return s0.res[c[0]]===c[1];}); });
-      if(r2.cs.length&&sub.every(function(s0){return s0.st[i]===2;})) txt='In if '+r2.cs.join(' and ');
-      else if(r2.cs.length&&sub.every(function(s0){return s0.st[i]>=1;})) txt=(sub.every(function(s0){return s0.st[i]===1;})?'Needs ':'Needs ')+r2.cs.join(' and ')+', then a points tiebreak';
-      else if(r2.cs.length) txt='Needs '+r2.cs.join(' and ')+' and more help';
-      else txt='Needs help';
+      var items=r2.cs.map(function(c){ return 'Needs '+c.w+' to beat '+c.l; });
+      if(r2.cs.length&&sub.every(function(s0){return s0.st[i]===2;})) html='<b>'+lab+'</b>'+ul(items);
+      else if(r2.cs.length&&sub.every(function(s0){return s0.st[i]>=1;})) html='<b>'+lab+'</b>'+ul(items.concat(['Then wins a points tiebreak'+fav(sub)]));
+      else if(r2.cs.length) html='<b>'+lab+'</b>'+ul(items.concat(['Needs other results to go its way too']));
+      else html='<b>'+lab+'</b>'+ul(['Needs other results to go its way']);
     }
-    return {t:txt+' <span class="sub">('+pc(P)+')</span>',P:P,def:false};
+    return {t:html,P:P,def:false};
   }
-  var body='', clin=[];
+  var body='', clin=[], elim=[];
   var order=rows.slice().sort(function(a,b){ return b.wins-a.wins||b.pf-a.pf; });
   order.forEach(function(r){
     var i=r.i, og=-1, aSide=true; games.forEach(function(g,gi){ if(g.a===i){og=gi;aSide=true;} else if(g.b===i){og=gi;aSide=false;} });
     if(og<0) return;
     var W1=line(i,og,aSide,true), L1=line(i,og,aSide,false), opp=aSide?games[og].b:games[og].a;
     if(W1.P===1&&L1.P===1&&W1.def&&L1.def){ clin.push(nm(i)); return; }
+    if(W1.P===0&&L1.P===0&&W1.def&&L1.def){ elim.push(nm(i)); return; }
     body+='<tr><td><span class="tn">'+nm(i)+'</span></td><td class="n mono">'+rec(r)+'</td><td>vs '+nm(opp)+'</td><td style="white-space:normal;min-width:230px">'+W1.t+'</td><td style="white-space:normal;min-width:230px">'+L1.t+'</td></tr>';
   });
   if(!body) return '';
-  return '<div class="panel" style="margin-top:18px"><div class="ph"><h2><b>Path to the Playoffs</b>What has to happen in week '+R+'</h2><span class="sub">'+games.length+' games, '+sc.length+' possible outcomes</span></div><div class="scroll"><table><thead><tr><th>Team</th><th class="n">Now</th><th>Week '+R+' Game</th><th>If They Win</th><th>If They Lose</th></tr></thead><tbody>'+body+'</tbody></table></div><div class="note">'+(clin.length?'Clinched: '+clin.join(', ')+'. ':'')+'Every combination of week '+R+' results is checked. "Points tiebreak" means teams finish tied on wins and total points decide it, so it is not locked. Percentages are model estimates (ties resolved with projected points), not guarantees.</div></div>';
+  return '<div class="panel" style="margin-top:18px"><div class="ph"><h2><b>Path to the Playoffs</b>What has to happen in week '+R+'</h2><span class="sub">'+games.length+' games, '+sc.length+' possible outcomes</span></div><div class="scroll"><table><thead><tr><th>Team</th><th class="n">Now</th><th>Week '+R+' Game</th><th>If They Win</th><th>If They Lose</th></tr></thead><tbody>'+body+'</tbody></table></div><div class="note">'+(clin.length?'Clinched: '+clin.join(', ')+'. ':'')+(elim.length?'Eliminated: '+elim.join(', ')+'. ':'')+'Every combination of week '+R+' results is checked. A points tiebreak means two or more teams finish with the same record and total points decide who gets in. The labels (Very likely, Likely, Toss-up, Long shot) are model estimates, not guarantees.</div></div>';
 }
 function vOutlook(w){
   if(!w) return '<div class="panel"><div class="note">Outlook appears after week 1.</div></div>';
