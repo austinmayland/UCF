@@ -243,6 +243,7 @@ function ini(n){ var p=n.trim().split(/\s+/); return (p[0][0]||'')+((p[1]||'')[0
 function short(n){ var p=n.trim().split(/\s+/); return p.length>1? p[0]+' '+p[p.length-1][0]+'.' : n; }
 function av(i,lg){ return '<span class="av'+(lg?' lg':'')+'" style="--h:'+hue(i)+'">'+esc(ini(state.teams[i].name))+'</span>'; }
 function rec(r){ return r.played? r.wins+'-'+r.loss+(r.ties?'-'+r.ties:'') : '\u2013'; }
+function ap0(x){ return x%1?f1(x):String(x); }
 function sgn(x){ return x<0?'('+f1(-x)+')':f1(x); }
 function dHtml(d){ if (d===null) return '<span class="d eq">\u2013</span>'; if (d>0) return '<span class="d up">\u25b2 '+d+'</span>'; if (d<0) return '<span class="d dn">\u25bc '+(-d)+'</span>'; return '<span class="d eq">\u2013</span>'; }
 function spark(i,w){
@@ -287,7 +288,7 @@ function renderSummary(w){
    +kp('Biggest Mover',mv>0?esc(mover.name):'No movement',mv>0?'Up '+mv+' to #'+mover.power:'Rankings unchanged')
    +kp('Scoring',f1(lgPPG)+' PPG',scs.length?'High: '+f1(scs[0].s)+' ('+esc(last(state.teams[scs[0].i].name))+')':'');
   var p=[];
-  p.push('<p><b>Power Rankings.</b> '+esc(lead.name)+' leads at '+f1(lead.rating)+' ('+rec(lead)+'), ahead of '+esc(sec.name)+' at '+f1(sec.rating)+' ('+rec(sec)+'). '+(recRank[gap.i]-gap.power>=2?(gap.i===lead.i?'The rating runs well ahead of the standings: '+esc(last(gap.name))+' is #'+recRank[gap.i]+' by record, with luck of '+sgn(gap.luck)+' wins against an all-play mark of '+f1(gap.apw)+'-'+f1(gap.apl)+'.':esc(gap.name)+' is #'+gap.power+' on the rating but #'+recRank[gap.i]+' by record, with luck of '+sgn(gap.luck)+' wins.'):'The rating and the standings broadly agree.')+'</p>');
+  p.push('<p><b>Power Rankings.</b> '+esc(lead.name)+' leads at '+f1(lead.rating)+' ('+rec(lead)+'), ahead of '+esc(sec.name)+' at '+f1(sec.rating)+' ('+rec(sec)+'). '+(recRank[gap.i]-gap.power>=2?(gap.i===lead.i?'The rating runs well ahead of the standings: '+esc(last(gap.name))+' is #'+recRank[gap.i]+' by record, with luck of '+sgn(gap.luck)+' wins against an all-play mark of '+ap0(gap.apw)+'-'+ap0(gap.apl)+'.':esc(gap.name)+' is #'+gap.power+' on the rating but #'+recRank[gap.i]+' by record, with luck of '+sgn(gap.luck)+' wins.'):'The rating and the standings broadly agree.')+'</p>');
   p.push('<p><b>Playoff Race.</b> '+(inT.length?nlist(inT.map(function(o){return esc(last(o.r.name));}))+' '+(inT.length>1?'have':'has')+' clinched a playoff spot. ':'No team is safe yet. ')+(bub.length?'Still in contention: '+nlist(bub.map(function(o){return esc(last(o.r.name))+' ('+pctTxt(o.po)+')';}))+'. ':'')+(longT.length?nlist(longT.map(function(o){return esc(last(o.r.name))+' ('+pctTxt(o.po)+')';}))+' '+(longT.length>1?'are long shots. ':'is a long shot. '):'')+(outT.length?nlist(outT.map(function(o){return esc(last(o.r.name));}))+' '+(outT.length>1?'are':'is')+' eliminated.':'')+'</p>');
   var pr=(PAIRS[w-1]||[]).map(function(q){ var a=num(state.teams[q[0]].scores[w-1]), b=num(state.teams[q[1]].scores[w-1]); return {w:a>=b?q[0]:q[1],l:a>=b?q[1]:q[0],m:Math.abs(a-b)}; }).sort(function(x,y){return x.m-y.m;});
   if(pr.length) p.push('<p><b>Week '+w+'.</b> '+esc(last(state.teams[scs[0].i].name))+' had the top score at '+f1(scs[0].s)+'. The closest game was '+esc(last(state.teams[pr[0].w].name))+' over '+esc(last(state.teams[pr[0].l].name))+' by '+f1(pr[0].m)+', and the biggest margin was '+f1(pr[pr.length-1].m)+' ('+esc(last(state.teams[pr[pr.length-1].w].name))+' over '+esc(last(state.teams[pr[pr.length-1].l].name))+').</p>');
@@ -303,7 +304,7 @@ function vRank(w){
     h+='<tr class="row'+(hl===r.i?' sel':'')+'" data-t="'+r.i+'"><td class="rk" style="color:'+c+'">'+r.power+'</td><td>'+dHtml(delta(r,w))+'</td>'
      +'<td><div class="tm">'+av(r.i)+'<span class="tn">'+esc(r.name)+'</span></div></td>'
      +'<td class="mono">'+f1(r.rating)+'<span class="bar"><i style="width:'+Math.round(8+92*(r.rating-mn)/((mx-mn)||1))+'%"></i></span></td>'
-     +'<td class="n mono">'+rec(r)+'</td><td class="n mono">'+f1(r.apw)+'-'+f1(r.apl)+'</td><td class="n mono">'+f1(r.avg)+'</td><td class="n mono">'+f1(r.form)+'</td>'
+     +'<td class="n mono">'+rec(r)+'</td><td class="n mono">'+ap0(r.apw)+'-'+ap0(r.apl)+'</td><td class="n mono">'+f1(r.avg)+'</td><td class="n mono">'+f1(r.form)+'</td>'
      +'<td class="n mono '+(r.luck>0.4?'pos':r.luck<-0.4?'neg':'')+'">'+sgn(r.luck)+'</td><td>'+spark(r.i,w)+'</td></tr>';
   });
   h+='</tbody></table></div><div class="note">Rating blends all-play win %, season PPG, recent PPG and record as z-scores (50 is league average). Luck is actual wins minus the wins an all-play record would predict.</div></div>';
@@ -322,7 +323,7 @@ function vDetail(w){
      +'<line x1="'+(14+j*bw)+'" x2="'+(46+j*bw)+'" y1="'+ay+'" y2="'+ay+'" stroke="var(--fg)" stroke-width="1.5" stroke-dasharray="3 2"/><text x="'+(30+j*bw)+'" y="'+(H+14)+'" text-anchor="middle">W'+(wk+1)+'</text>';
   });
   s+='</svg>';
-  var tiles=[['Rating',f1(r.rating),'Rank #'+r.power],['Record',rec(r),'All-play '+f1(r.apw)+'-'+f1(r.apl)],['Points for',f1(r.pf),f1(r.avg)+' per game'],['Points against',f1(r.pa),r.played?f1(r.pa/r.played)+' per game':''],['High / low',f1(r.high)+' / '+f1(r.low),'Range '+f1(r.high-r.low)],['Luck',sgn(r.luck),'wins vs all-play']];
+  var tiles=[['Rating',f1(r.rating),'Rank #'+r.power],['Record',rec(r),'All-play '+ap0(r.apw)+'-'+ap0(r.apl)],['Points for',f1(r.pf),f1(r.avg)+' per game'],['Points against',f1(r.pa),r.played?f1(r.pa/r.played)+' per game':''],['High / low',f1(r.high)+' / '+f1(r.low),'Range '+f1(r.high-r.low)],['Luck',sgn(r.luck),'wins vs all-play']];
   var h='<div class="panel" style="margin-top:18px"><div class="ph"><div class="tm">'+av(hl,true)+'<h2>'+esc(t.name)+'</h2></div><button class="btn" data-t="'+hl+'">Close</button></div><div class="grid">'
    +tiles.map(function(x){ return '<div class="tile"><div class="l">'+x[0]+'</div><div class="v">'+x[1]+'</div><div class="s">'+x[2]+'</div></div>'; }).join('')+'</div>'
    +'<div class="scroll" style="padding:0 16px 8px">'+s+'</div><div class="p">Dashed line is the league average for that week.</div>'
@@ -476,20 +477,67 @@ function simOut(w){
     for (var t2=0;t2<N;t2++){ sumW[t2]+=win[t2]; dist[t2].push(win[t2]); }
   }
   var out=rows.map(function(r,k){ var d=dist[k].slice().sort(function(a,b){return a-b;}); return {r:r,po:po[k]/SIMS,top:top[k]/SIMS,ew:sumW[k]/SIMS,lo:d[Math.floor(SIMS*0.1)],hi:d[Math.floor(SIMS*0.9)]}; });
-  out.sort(function(a,b){ return b.po-a.po||b.ew-a.ew; });
+  out.sort(function(a,b){ return (b.r.wins+b.r.ties/2)-(a.r.wins+a.r.ties/2)||b.r.pf-a.r.pf; });
   return (SIMC[key]={out:out,SIMS:SIMS,spots:spots,N:N,W:W,rows:rows});
+}
+function vPath(w){
+  var Wt=state.w, R=Math.max(Wt.reg,w), N=state.teams.length, spots=Math.min(Wt.spots,N), rows=at(w).rows;
+  if(R-w!==1||!SCHED[R]) return '';
+  var m=schedModel(w), games=SCHED[R].map(function(pq){ return {a:pq[0],b:pq[1],pa:winProb(m,pq[0],pq[1])}; });
+  var w0=[], pf=[]; rows.forEach(function(r){ w0[r.i]=r.wins+r.ties/2; pf[r.i]=r.pf+m[r.i].mu; });
+  var G=games.length, sc=[], ids=[]; for(var q=0;q<N;q++) ids.push(q);
+  for(var mask=0;mask<(1<<G);mask++){
+    var wins=w0.slice(), p=1, res=[];
+    games.forEach(function(g,gi){ var bt=(mask>>gi)&1; res[gi]=bt; if(bt===0){ wins[g.a]+=1; p*=g.pa; } else { wins[g.b]+=1; p*=1-g.pa; } });
+    var ord=ids.slice().sort(function(x,y){ return wins[y]-wins[x]||pf[y]-pf[x]; }), est=[]; ord.forEach(function(t,pos){ est[t]=pos<spots; });
+    var st=[]; ids.forEach(function(i){ var A=0,B=0; ids.forEach(function(j){ if(j===i) return; if(wins[j]>wins[i]) A++; else if(wins[j]===wins[i]) B++; }); st[i]=(A+B+1<=spots)?2:(A+1>spots)?0:1; });
+    sc.push({p:p,res:res,st:st,est:est});
+  }
+  function pc(x){ return pctTxt(x); }
+  function nm(i){ return esc(state.teams[i].name); }
+  function line(i,og,aSide,win){
+    var list=sc.filter(function(s0){ return ((s0.res[og]===0)===aSide)===win; });
+    var tot=0, hit=0, all2=true, all0=true; list.forEach(function(s0){ tot+=s0.p; if(s0.est[i]) hit+=s0.p; if(s0.st[i]!==2) all2=false; if(s0.st[i]!==0) all0=false; });
+    var P=tot?hit/tot:0;
+    if(all2) return {t:win?'<span class="pos"><b>Clinches</b></span>':'<span class="pos">Still in with a loss</span>',P:1,def:true};
+    if(all0) return {t:win?'<span class="neg">Out even with a win</span>':'<span class="neg"><b>Eliminated</b></span>',P:0,def:true};
+    function need(arr){ var cs=[], cl=[]; games.forEach(function(g,gi){ if(gi===og) return; [0,1].forEach(function(r){ if(arr.length&&arr.every(function(s0){return s0.res[gi]===r;})){ cl.push([gi,r]); cs.push(nm(r===0?g.a:g.b)+' beats '+nm(r===0?g.b:g.a)); } }); }); return {cs:cs,cl:cl}; }
+    var ok=list.filter(function(s0){return s0.st[i]>=1;}), txt;
+    if(ok.length===list.length){
+      var nd=list.filter(function(s0){return s0.st[i]===1;}), r1=need(nd);
+      txt=r1.cs.length?'Safe unless '+r1.cs.join(' and ')+', then a points tiebreak':'Safe, but a points tiebreak decides some outcomes';
+    } else {
+      var r2=need(ok), sub=list.filter(function(s0){ return r2.cl.every(function(c){return s0.res[c[0]]===c[1];}); });
+      if(r2.cs.length&&sub.every(function(s0){return s0.st[i]===2;})) txt='In if '+r2.cs.join(' and ');
+      else if(r2.cs.length&&sub.every(function(s0){return s0.st[i]>=1;})) txt=(sub.every(function(s0){return s0.st[i]===1;})?'Needs ':'Needs ')+r2.cs.join(' and ')+', then a points tiebreak';
+      else if(r2.cs.length) txt='Needs '+r2.cs.join(' and ')+' and more help';
+      else txt='Needs help';
+    }
+    return {t:txt+' <span class="sub">('+pc(P)+')</span>',P:P,def:false};
+  }
+  var body='', clin=[];
+  var order=rows.slice().sort(function(a,b){ return b.wins-a.wins||b.pf-a.pf; });
+  order.forEach(function(r){
+    var i=r.i, og=-1, aSide=true; games.forEach(function(g,gi){ if(g.a===i){og=gi;aSide=true;} else if(g.b===i){og=gi;aSide=false;} });
+    if(og<0) return;
+    var W1=line(i,og,aSide,true), L1=line(i,og,aSide,false), opp=aSide?games[og].b:games[og].a;
+    if(W1.P===1&&L1.P===1&&W1.def&&L1.def){ clin.push(nm(i)); return; }
+    body+='<tr><td><span class="tn">'+nm(i)+'</span></td><td class="n mono">'+rec(r)+'</td><td>vs '+nm(opp)+'</td><td style="white-space:normal;min-width:230px">'+W1.t+'</td><td style="white-space:normal;min-width:230px">'+L1.t+'</td></tr>';
+  });
+  if(!body) return '';
+  return '<div class="panel" style="margin-top:18px"><div class="ph"><h2><b>Path to the Playoffs</b>What has to happen in week '+R+'</h2><span class="sub">'+games.length+' games, '+sc.length+' possible outcomes</span></div><div class="scroll"><table><thead><tr><th>Team</th><th class="n">Now</th><th>Week '+R+' Game</th><th>If They Win</th><th>If They Lose</th></tr></thead><tbody>'+body+'</tbody></table></div><div class="note">'+(clin.length?'Clinched: '+clin.join(', ')+'. ':'')+'Every combination of week '+R+' results is checked. "Points tiebreak" means teams finish tied on wins and total points decide it, so it is not locked. Percentages are model estimates (ties resolved with projected points), not guarantees.</div></div>';
 }
 function vOutlook(w){
   if(!w) return '<div class="panel"><div class="note">Outlook appears after week 1.</div></div>';
   var S=simOut(w), out=S.out, SIMS=S.SIMS, spots=S.spots, N=S.N, W=S.W;
   function sl(k,l,min,max){ return '<div class="slider"><label for="s_'+k+'">'+l+'</label><input id="s_'+k+'" type="range" min="'+min+'" max="'+max+'" step="1" value="'+W[k]+'" data-w="'+k+'"><span class="mono" id="v_'+k+'">'+W[k]+'</span></div>'; }
-  var h='<div class="panel"><div class="ph"><h2><b>Season outlook</b>'+esc(out[0].r.name)+' has the best odds, '+pctTxt(out[0].po)+' to make the playoffs</h2><span class="sub">'+SIMS+' simulated seasons</span></div><div class="mth" style="padding-bottom:4px"><div>'+sl('spots','Playoff spots',2,Math.max(2,N-1))+'</div><div>'+sl('reg','Regular-season weeks',w,17)+'</div></div><div class="scroll"><table><thead><tr><th>Team</th><th class="n">Now</th><th class="n">Proj. Wins</th><th>Playoff Odds</th><th class="n">#1 Seed</th><th class="n">Power #</th><th>Status</th></tr></thead><tbody>';
+  var h='<div class="panel"><div class="ph"><h2><b>Season outlook</b>'+esc(out[0].r.name)+' holds the top seed at '+rec(out[0].r)+', and '+out.filter(function(o){return o.po===1;}).length+' of '+spots+' playoff spots are clinched</h2><span class="sub">'+SIMS+' simulated seasons</span></div><div class="mth" style="padding-bottom:4px"><div>'+sl('spots','Playoff spots',2,Math.max(2,N-1))+'</div><div>'+sl('reg','Regular-season weeks',w,17)+'</div></div><div class="scroll"><table><thead><tr><th>Seed</th><th>Team</th><th class="n">Record</th><th class="n">Pts For</th><th class="n">Proj. Wins</th><th>Playoff Odds</th><th class="n">#1 Seed</th><th class="n">Power #</th><th>Status</th></tr></thead><tbody>';
   out.forEach(function(o,oi){
     var stt=o.po===1?['in','Clinched']:o.po===0?['out','Eliminated']:o.po>=0.9?['in','Very likely']:o.po>=0.5?['mid','Likely']:o.po>=0.05?['mid','Bubble']:['out','Long shot'];
-    h+='<tr class="row'+(hl===o.r.i?' sel':'')+(oi===spots-1?' cut':'')+'" data-t="'+o.r.i+'"><td><div class="tm">'+av(o.r.i)+'<span class="tn">'+esc(o.r.name)+'</span></div></td><td class="n mono">'+rec(o.r)+'</td><td class="n mono">'+f1(o.ew)+'</td>'
+    h+='<tr class="row'+(hl===o.r.i?' sel':'')+(oi===spots-1?' cut':'')+'" data-t="'+o.r.i+'"><td class="rk">'+(oi+1)+'</td><td><div class="tm"><span class="tn">'+esc(o.r.name)+'</span></div></td><td class="n mono">'+rec(o.r)+'</td><td class="n mono">'+f1(o.r.pf)+'</td><td class="n mono">'+f1(o.ew)+'</td>'
      +'<td class="mono">'+(o.po===0?'0%':pctTxt(o.po))+'<span class="bar"><i style="width:'+Math.round(o.po*100)+'%"></i></span></td><td class="n mono">'+pctTxt(o.top)+'</td><td class="n mono">'+o.r.power+'</td><td><span class="st '+stt[0]+'">'+stt[1]+'</span></td></tr>';
   });
-  return h+'</tbody></table></div><div class="note">Each simulated season draws a true scoring level for every team, pulled toward the league average because a few weeks is a small sample, then draws weekly scores around it. Seeds go by wins, then points for. Weeks with a published ESPN schedule use the real matchups, and any later week uses random pairings. Treat the odds as rough. The solid line marks the playoff cut.</div></div>';
+  return h+'</tbody></table></div><div class="note">Each simulated season draws a true scoring level for every team, pulled toward the league average because a few weeks is a small sample, then draws weekly scores around it. The table is ordered like the standings: record first, then points for. Weeks with a published ESPN schedule use the real matchups, and any later week uses random pairings. Treat the odds as rough. The solid line marks the playoff cut.</div></div>'+vPath(w);
 }
 /* ---------- week 6 intel (ESPN box scores + transaction log) ---------- */
 var W6 = [
