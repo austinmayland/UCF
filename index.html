@@ -6,152 +6,161 @@
 <title>UCF Power Rankings</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <style>
-/* Layout: flat black masthead, week chips, podium for the top three, then tabbed analysis. Neutral graphite palette with one steel-blue accent. */
+/* Investor-report styling: white canvas, navy and slate, small-caps labels, hairline rules, dense tabular numerals. */
 :root{
-  --bg:#f4f4f5; --surface:#ffffff; --surface2:#f8f8f9; --fg:#18181b; --muted:#6b6b73; --line:#e4e4e7;
-  --accent:#2f5d8a; --gold:#a37b1a; --silver:#71717a; --bronze:#9a6238; --up:#1d7a4b; --down:#b3382c;
-  --hero:#111113; --hero-fg:#f4f4f5; --hero-line:#ffffff24; --chart-l:42%;
+  --bg:#f6f7f9; --surface:#ffffff; --surface2:#f3f5f8; --fg:#1b2733; --muted:#66727f; --line:#dde2e8; --line2:#c9d1da; --head:#ffffff; --zebra:#fafbfc;
+  --navy:#0b2545; --blue:#1d4e89; --sky:#5b8bc0; --accent:#1d4e89; --up:#0f7b4d; --down:#b42318; --chart-l:42%; --amber:#9a6700;
   --f-display:Calibri,Carlito,'Segoe UI',Arial,sans-serif; --f-body:Calibri,Carlito,'Segoe UI',Arial,sans-serif; --f-data:Calibri,Carlito,'Segoe UI',Arial,sans-serif;
 }
-@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
-  --bg:#0b0b0c; --surface:#141416; --surface2:#1a1a1d; --fg:#ececee; --muted:#8e8e96; --line:#26262a;
-  --accent:#6aa5e0; --gold:#d4a93f; --silver:#a1a1aa; --bronze:#c08457; --up:#4cc38a; --down:#ef6f62;
-  --hero:#000000; --hero-fg:#ececee; --hero-line:#ffffff24; --chart-l:64%; color-scheme:dark}}
-:root[data-theme="dark"]{
-  --bg:#0b0b0c; --surface:#141416; --surface2:#1a1a1d; --fg:#ececee; --muted:#8e8e96; --line:#26262a;
-  --accent:#6aa5e0; --gold:#d4a93f; --silver:#a1a1aa; --bronze:#c08457; --up:#4cc38a; --down:#ef6f62;
-  --hero:#000000; --hero-fg:#ececee; --hero-line:#ffffff24; --chart-l:64%; color-scheme:dark}
+:root{color-scheme:light}
 *{box-sizing:border-box}
-body{margin:0}
-.podium{margin-top:20px}
-nav{scrollbar-width:none}nav::-webkit-scrollbar{display:none}
-nav button{padding:8px 12px}
-body{background:var(--bg);color:var(--fg);font-family:var(--f-body);font-size:16px;line-height:1.45;font-variant-numeric:tabular-nums;padding-block:0 56px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
-.wrap{max-width:1120px;margin:0 auto;display:flex;flex-direction:column;gap:18px}
-.hero{margin:0 calc(-1*max(16px,env(safe-area-inset-left,0px)));padding:28px max(16px,env(safe-area-inset-left,0px)) 22px;background:var(--hero);color:var(--hero-fg);border-bottom:1px solid var(--line)}
-.hero-in{max-width:1120px;margin:0 auto;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:16px}
-h1{font-family:var(--f-display);font-weight:700;font-size:clamp(34px,5.5vw,52px);line-height:1;letter-spacing:.02em;text-transform:uppercase;text-wrap:balance}
-h1 small{display:block;font-size:.26em;font-weight:500;letter-spacing:.2em;opacity:.65;margin-top:10px;font-weight:500}
-.chips{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
-.chips .lbl{font-size:11px;letter-spacing:.16em;text-transform:uppercase;opacity:.7;margin-right:4px}
-.chip{font-family:var(--f-display);font-weight:600;font-size:17px;letter-spacing:.04em;min-width:42px;padding:3px 10px;border-radius:5px;border:1px solid var(--hero-line);background:transparent;color:var(--hero-fg);cursor:pointer}
-.chip[aria-pressed="true"]{background:var(--hero-fg);color:var(--hero);border-color:var(--hero-fg)}
-button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
-.podium{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
-.pod{background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:14px 16px;display:flex;gap:12px;align-items:center;min-width:0;border-top:3px solid var(--c)}
-.pod .n{font-family:var(--f-display);font-weight:700;font-size:46px;line-height:1;color:var(--c)}
-.pod .nm{font-family:var(--f-display);font-weight:700;font-size:23px;line-height:1.05;overflow-wrap:anywhere}
-.pod .m{font-family:var(--f-data);font-size:12px;color:var(--muted);margin-top:2px}
-.pod:nth-child(1){--c:var(--gold)}.pod:nth-child(2){--c:var(--silver)}.pod:nth-child(3){--c:var(--bronze)}
-.av{flex:none;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;font-family:var(--f-display);font-weight:700;font-size:15px;color:#fff;background:hsl(var(--h) 24% 34%)}
-.av.lg{width:52px;height:52px;font-size:22px}
-nav{display:flex;gap:2px;border-bottom:1px solid var(--line);overflow-x:auto}
-nav button{font-family:var(--f-display);font-size:19px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;background:none;border:0;border-bottom:3px solid transparent;color:var(--muted);padding:8px 14px;cursor:pointer;white-space:nowrap}
-nav button[aria-selected="true"]{color:var(--fg);border-bottom-color:var(--accent)}
-.panel{background:var(--surface);border:1px solid var(--line);border-radius:8px;min-width:0}
+body{margin:0;background:var(--bg);color:var(--fg);font-family:var(--f-body);font-size:14.5px;line-height:1.45;font-variant-numeric:tabular-nums;padding:0 max(16px,env(safe-area-inset-left,0px)) 40px}
+h1,h2,p{margin:0}
+.mast{margin:0 calc(-1*max(16px,env(safe-area-inset-left,0px)));background:var(--navy);color:#fff;padding:20px max(16px,env(safe-area-inset-left,0px)) 16px}
+.mast-in{max-width:1180px;margin:0 auto;display:flex;flex-wrap:wrap;gap:14px 24px;justify-content:space-between;align-items:flex-end}
+.eyebrow{font-size:11px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:#9fb6d3}
+h1{font-size:clamp(22px,3.6vw,30px);font-weight:700;line-height:1.15;margin-top:4px;color:#fff}
+.mast .tag{font-size:13px;color:#c5d3e6;margin-top:3px}
+.asof{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.asof .lbl{font-size:11px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:#9fb6d3}
+.chips{display:flex;flex-wrap:wrap;gap:3px}
+.chip{font:inherit;font-weight:600;font-size:13px;min-width:32px;padding:3px 8px;border-radius:2px;border:1px solid #ffffff40;background:transparent;color:#dbe6f3;cursor:pointer}
+.chip:hover{background:#ffffff1f}
+.chip[aria-pressed="true"]{background:#fff;color:var(--navy);border-color:#fff}
+.wrap{max-width:1180px;margin:0 auto;display:flex;flex-direction:column;gap:18px;padding-top:18px}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+.sumhead{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:4px 16px;border-bottom:1px solid var(--line2);padding-bottom:6px}
+.sumhead h2{font-size:12px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--navy)}
+.sumhead span{font-size:12px;color:var(--muted)}
+.kpis{display:grid;grid-template-columns:repeat(5,1fr);gap:10px}
+.kpi{background:var(--surface);border:1px solid var(--line);border-top:3px solid var(--navy);padding:10px 12px;min-width:0}
+.kl{font-size:10.5px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+.kv{font-size:20px;font-weight:700;color:var(--navy);line-height:1.15;margin-top:3px;overflow-wrap:anywhere}
+.ks{font-size:12px;color:var(--muted);margin-top:2px}
+.tk{background:var(--surface);border:1px solid var(--line);margin-top:10px;padding:4px 16px}
+.tk p{padding:9px 0;border-top:1px solid var(--line);font-size:14.5px}
+.tk p:first-child{border-top:0}
+.tk b{color:var(--navy)}
+nav{display:flex;gap:0;border-bottom:1px solid var(--line2);overflow-x:auto;scrollbar-width:none}
+nav::-webkit-scrollbar{display:none}
+nav button{font:inherit;font-size:14px;font-weight:600;background:none;border:0;border-bottom:3px solid transparent;margin-bottom:-1px;color:var(--muted);padding:9px 16px;cursor:pointer;white-space:nowrap}
+nav button:hover{color:var(--navy)}
+nav button[aria-selected="true"]{color:var(--navy);border-bottom-color:var(--navy);font-weight:700}
+.panel{background:var(--surface);border:1px solid var(--line);min-width:0}
 .scroll{overflow-x:auto}
-.ph{display:flex;flex-wrap:wrap;gap:8px 16px;justify-content:space-between;align-items:center;padding:12px 16px 4px}
-.ph h2{font-family:var(--f-display);font-size:22px;font-weight:700;letter-spacing:.05em;text-transform:uppercase}
+.ph{display:flex;flex-wrap:wrap;gap:6px 16px;justify-content:space-between;align-items:flex-end;padding:12px 16px 10px;border-bottom:1px solid var(--line)}
+.ph h2{font-size:17px;font-weight:700;color:var(--navy);line-height:1.25}
+.ph h2 b{display:block;font-size:10.5px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--blue);margin-bottom:2px}
+.ph .sub{margin-left:0;font-size:12px;color:var(--muted)}
 table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}
-th{font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);font-weight:500;text-align:left;padding:10px 12px;white-space:nowrap}
-td{padding:9px 12px;border-top:1px solid var(--line);white-space:nowrap}
+th{font-size:10.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);font-weight:700;text-align:left;padding:8px 12px;white-space:nowrap;border-bottom:2px solid var(--navy);background:var(--head)}
+td{padding:8px 12px;border-bottom:1px solid var(--line);white-space:nowrap}
+tbody tr:last-child td{border-bottom:0}
 th.n,td.n{text-align:right}
 tr.row{cursor:pointer}
 tr.row:hover td{background:var(--surface2)}
-tr.sel td{background:color-mix(in srgb,var(--accent) 11%,var(--surface))}
-.rk{font-family:var(--f-display);font-weight:700;font-size:28px;line-height:1;width:46px}
+tr.sel td{background:#e8eef7}
+tr.cut td{border-bottom:2px solid var(--navy)}
+.rk{font-weight:700;font-size:15px;width:40px;color:var(--navy)}
 .tm{display:flex;align-items:center;gap:10px}
-.tn{font-family:var(--f-display);font-weight:600;font-size:21px;letter-spacing:.02em}
-.mono{font-family:var(--f-data);font-size:15px}
-.sub{color:var(--muted);font-size:12px;margin-left:4px;font-family:var(--f-data)}
-.d{font-family:var(--f-data);font-size:12px}.d.up{color:var(--up)}.d.dn{color:var(--down)}.d.eq{color:var(--muted)}
+.tn{font-weight:600;font-size:14.5px;color:var(--fg)}
+.mono{font-size:14px}
+.sub{color:var(--muted);font-size:12px;margin-left:4px;font-weight:400}
+.d{font-size:12px}.d.up{color:var(--up)}.d.dn{color:var(--down)}.d.eq{color:var(--muted)}
 .pos{color:var(--up)}.neg{color:var(--down)}
-.bar{display:inline-block;width:84px;height:8px;border-radius:4px;background:var(--line);vertical-align:middle;margin-left:8px;overflow:hidden}
-.bar i{display:block;height:100%;background:var(--accent);border-radius:4px}
-.note{font-size:12px;color:var(--muted);padding:10px 16px;border-top:1px solid var(--line)}
-.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px;padding:12px 16px 16px}
-.tile{background:var(--surface2);border:1px solid var(--line);border-radius:10px;padding:10px 12px;min-width:0}
-.tile .l{font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
-.tile .v{font-family:var(--f-display);font-weight:700;font-size:26px;line-height:1.1;overflow-wrap:anywhere}
-.tile .s{font-size:12px;color:var(--muted);font-family:var(--f-data)}
-.seg{display:inline-flex;border:1px solid var(--line);border-radius:7px;overflow:hidden}
-.seg button{font:inherit;font-size:13px;padding:5px 12px;background:var(--surface);color:var(--muted);border:0;cursor:pointer}
-.seg button[aria-pressed="true"]{background:var(--accent);color:var(--surface);font-weight:600}
+.bar{display:inline-block;width:80px;height:6px;background:#e6ebf1;vertical-align:middle;margin-left:8px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--blue)}
+.st{display:inline-block;font-size:10.5px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;padding:2px 7px;border:1px solid var(--line2);color:var(--muted)}
+.st.in{color:var(--up);border-color:#a7d3bf;background:#eef8f3}
+.st.out{color:var(--down);border-color:#e9b8b3;background:#fdf1f0}
+.st.mid{color:var(--amber);border-color:#e3cf9a;background:#fbf6e6}
+.note{font-size:12px;color:var(--muted);padding:9px 16px;border-top:1px solid var(--line);font-style:italic}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px;padding:14px 16px 16px}
+.tile{background:var(--surface);border:1px solid var(--line);border-top:3px solid var(--navy);padding:9px 12px;min-width:0}
+.tile .l{font-size:10.5px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+.tile .v{font-size:20px;font-weight:700;line-height:1.15;overflow-wrap:anywhere;color:var(--navy);margin-top:2px}
+.tile .s{font-size:12px;color:var(--muted)}
+.seg{display:inline-flex;border:1px solid var(--line2);overflow:hidden}
+.seg button{font:inherit;font-size:12.5px;padding:4px 12px;background:var(--surface);color:var(--muted);border:0;cursor:pointer}
+.seg button[aria-pressed="true"]{background:var(--navy);color:#fff;font-weight:600}
 svg text{fill:var(--muted);font-family:var(--f-data);font-size:11px}
 .legend{display:flex;flex-wrap:wrap;gap:4px 14px;padding:4px 16px 12px}
 .legend button{background:none;border:0;color:var(--fg);font:inherit;font-size:13px;cursor:pointer;display:flex;align-items:center;gap:6px;padding:2px 0}
-.legend i{width:14px;height:4px;border-radius:2px;display:inline-block}
-.heat{text-align:center;font-family:var(--f-data);font-size:13px;min-width:86px}
+.legend i{width:14px;height:4px;display:inline-block}
+.heat{text-align:center;font-size:13px;min-width:86px}
 .heat b{font-weight:600;color:var(--fg)}
 .rb{display:inline-block;width:14px;font-weight:700;font-size:12px;color:var(--muted)}.rb.w{color:var(--up)}.rb.l{color:var(--down)}
 html{scrollbar-gutter:stable;overflow-y:scroll}
-#view{min-height:75vh}
-.mu{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:12px;padding:12px 16px 16px}
-.card{background:var(--surface2);border:1px solid var(--line);border-radius:10px;overflow:hidden}
-.side{display:flex;align-items:center;gap:10px;padding:10px 12px}
+#view{min-height:70vh}
+.mu{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:12px;padding:14px 16px 16px}
+.card{background:var(--surface);border:1px solid var(--line);border-top:3px solid var(--navy);overflow:hidden}
+.side{display:flex;align-items:center;gap:10px;padding:9px 12px}
 .side+.side{border-top:1px solid var(--line)}
-.side .tn{flex:1;min-width:0;font-size:19px}
-.side .sc{font-family:var(--f-data);font-size:15px;font-weight:500}
-.side.lose{opacity:.55}
-.side.win .sc{font-weight:600}
-.side .mk{width:18px;font-family:var(--f-display);font-weight:700;color:var(--up)}
-.card .ft{font-size:11px;color:var(--muted);padding:5px 12px;border-top:1px solid var(--line);font-family:var(--f-data)}
-.sbg{display:grid;grid-template-columns:1fr;gap:8px;padding:12px 16px 16px}
-.sbc{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:6px;background:var(--surface2);border:1px solid var(--line);border-radius:8px;padding:8px 10px;min-width:0}
+.side .tn{flex:1;min-width:0}
+.side .sc{font-size:15px;font-weight:500}
+.side.lose{opacity:.6}.side.win .sc{font-weight:700}
+.side .mk{width:18px;font-weight:700;color:var(--up)}
+.card .ft{font-size:11.5px;font-style:italic;color:var(--muted);padding:6px 12px;border-top:1px solid var(--line);background:var(--surface2)}
+.sbg{display:grid;grid-template-columns:1fr;gap:0}
+.sbc{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:8px;border-bottom:1px solid var(--line);padding:8px 16px;min-width:0}
+.sbc:last-child{border-bottom:0}
 .sbs{display:flex;align-items:center;gap:8px;min-width:0}.sbs.r{justify-content:flex-end;text-align:right}
-.sbs .av{width:30px;height:30px;font-size:13px}
-.sbt{min-width:0}.sbt .tn{display:block;font-size:17px;line-height:1.1;overflow-wrap:anywhere}.sbt .sc{display:block;font-family:var(--f-data);font-size:15px;font-weight:700}
-.sbs.w .sc{color:var(--up)}.sbs.l{opacity:.6}
-.sbm{font-family:var(--f-data);font-size:11px;color:var(--muted);text-align:center}
-.mth{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:18px;padding:12px 16px 18px}
-.slider{display:grid;grid-template-columns:150px 1fr 38px;gap:10px;align-items:center;padding:6px 16px;font-size:14px}
-.slider input{width:100%;accent-color:var(--accent)}
-select,input[type=number],input[type=text]{font:inherit;color:var(--fg);background:var(--surface);border:1px solid var(--line);border-radius:6px;padding:5px 7px}
-.btn{font:inherit;font-size:13px;background:var(--surface);border:1px solid var(--line);border-radius:6px;padding:6px 12px;cursor:pointer;color:var(--fg)}
-.btn.pri{background:var(--accent);border-color:var(--accent);color:var(--surface);font-weight:600}
+.sbt{min-width:0}.sbt .tn{display:block;line-height:1.15;overflow-wrap:anywhere}.sbt .sc{display:block;font-size:15px;font-weight:700}
+.sbs.w .sc{color:var(--up)}.sbs.l{opacity:.62}
+.sbm{font-size:11px;font-weight:700;color:var(--blue);text-align:center;min-width:76px}
+.mth{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:18px;padding:12px 16px 14px}
+.slider{display:grid;grid-template-columns:150px 1fr 38px;gap:10px;align-items:center;padding:6px 0;font-size:13.5px}
+.slider input{width:100%;accent-color:var(--navy)}
+select,input[type=number],input[type=text]{font:inherit;color:var(--fg);background:var(--surface);border:1px solid var(--line2);padding:5px 7px}
+.btn{font:inherit;font-size:13px;background:var(--surface);border:1px solid var(--line2);padding:6px 12px;cursor:pointer;color:var(--fg)}
+.btn.pri{background:var(--navy);border-color:var(--navy);color:#fff;font-weight:600}
 .tools{display:flex;flex-wrap:wrap;gap:8px;padding:12px 16px;align-items:center}
-.dt input[type=number]{width:62px;padding:3px 4px;font-family:var(--f-data);font-size:12px;text-align:right}
-.dt input.nm{width:150px;font-weight:600}
-.dt select{padding:2px;font-size:11px;width:62px;margin-top:3px;display:block}
-.dt td,.dt th{padding:6px 5px}
-textarea{width:calc(100% - 32px);margin:0 16px 12px;min-height:90px;font-family:var(--f-data);font-size:11px;background:var(--bg);color:var(--fg);border:1px solid var(--line);border-radius:6px;padding:8px}
-.formula{font-family:var(--f-data);font-size:12px;background:var(--surface2);border:1px solid var(--line);border-radius:8px;padding:10px 12px;line-height:1.7}
-.p{padding:0 16px;font-size:14px;color:var(--muted)}
-@media (max-width:640px){.podium{grid-template-columns:1fr}.slider{grid-template-columns:110px 1fr 34px}}
-@media (prefers-reduced-motion:no-preference){.bar i{transition:width .3s}}
+.formula{font-size:12.5px;background:var(--surface2);border:1px solid var(--line);border-left:4px solid var(--navy);padding:10px 12px;line-height:1.7;margin:0 16px 12px}
+.p{padding:0 16px;font-size:14px;color:var(--fg)}
+.tgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:12px;padding:14px 16px 16px}
+.tcard{border:1px solid var(--line);border-top:3px solid var(--navy);padding:8px 10px 4px;background:var(--surface)}
+.th2{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.th2 .tn{font-size:14px}
+.av{display:none!important}
+.foot{border-top:1px solid var(--line2);margin-top:6px;padding-top:12px;font-size:11.5px;color:var(--muted);line-height:1.55}
+.foot b{color:var(--navy)}
+@media (max-width:900px){.kpis{grid-template-columns:repeat(2,1fr)}}
+@media (max-width:640px){.slider{grid-template-columns:110px 1fr 34px}.sbc{padding:8px 10px}.sbm{min-width:56px}.kpis{grid-template-columns:1fr 1fr}.kv{font-size:17px}}
+@media print{body{background:#fff}.mast{background:#fff;color:#000;border-bottom:2px solid #000}.mast h1,.eyebrow{color:#000}.chips,nav{display:none}.panel,.kpi,.tk{break-inside:avoid}}
 </style>
 
 </head>
 <body>
-<div class="hero"><div class="hero-in">
-  <h1>UCF Power Rankings<small>FOOTBALL (NOT REALLY THOUGH) &#xb7; 2026</small></h1>
-  <div class="chips" id="chips"></div>
-</div></div>
+<header class="mast"><div class="mast-in">
+  <div><div class="eyebrow">2026 Season Report &middot; ESPN League 404726</div><h1>UCF Football (Not Really Though)</h1><div class="tag">Power rankings, playoff outlook and weekly intelligence</div></div>
+  <div class="asof"><span class="lbl">As of week</span><div class="chips" id="chips"></div></div>
+</div></header>
 <div class="wrap">
-  <section class="podium" id="podium"></section>
+  <section id="summary"></section>
   <nav role="tablist" id="tabs"></nav>
   <main id="view"></main>
+  <footer class="foot" id="foot"></footer>
 </div>
 
 <script>
 var WEEKS = 17, KEY = 'ucf-power-2026-v3';
-var TABS = [['rank','Power rankings'],['comm','Weekly intel'],['trend','Trends'],['outlook','Outlook'],['sched','Schedule'],['scores','Results'],['method','Method']];
-var tab='rank', hl=null, asof=0, trendMode='rank';
+var TABS = [['outlook','Outlook'],['rank','Power Rankings'],['comm','Weekly Intel'],['trend','Trends'],['sched','Schedule'],['scores','Results'],['method','Method']];
+var tab='outlook', hl=null, asof=0, trendMode='rank';
 var DEF_W = {ap:3, ppg:2.5, form:1.5, rec:1.5, win:3, spots:6, reg:14};
 
 /* ---------- 2026 data: [points, opponent index] per week ---------- */
-var NAMES = ['Kenny Keller','Austin Mayland','Edsall Hilty','Bryan Rosen','Matt Ender','Jordan Schneider','Jordan Lande','Jorge Fernandez','Andrew Goldsmith','Dean Mizrahi'];
-var PTS = [ /* weeks 1-6, in NAMES order */
- [124.72,161.42,144.76,149.96,139.66,104.7,164.14],
- [164.46,151.14,133.38,213.58,133.74,134.6,140.72],
- [160.36,121.12,127.5,154.94,162.14,145.84,125.62],
- [200.1,149.26,156.4,89.3,141.24,110.32,172.68],
- [159.5,114.76,143.54,151.06,153.54,145.14,115.72],
- [96.64,135.08,146.28,148.82,115.26,150.06,131.12],
- [105.96,106.08,134.88,141.02,147.0,111.84,125.06],
- [150.62,118.16,90.12,113.6,159.0,110.48,127.52],
- [148.26,186.22,153.16,116.42,105.78,100.6,119.5],
- [146.06,71.1,128.14,148.08,133.72,112.88,122.4]];
+var NAMES = ['Kenny','Austin','Deeny','Rosen','Ender','Schneider','Lande','Jorge','AGz','Dean'];
+var PTS = [ /* weeks 1-13, in NAMES order */
+ [124.72,161.42,144.76,149.96,139.66,104.7,164.14,203.66,141.16,84.72,148.0,67.76,118.06],
+ [164.46,151.14,133.38,213.58,133.74,134.6,140.72,90.26,118.0,127.32,136.46,152.02,115.82],
+ [160.36,121.12,127.5,154.94,162.14,145.84,125.62,115.6,135.48,160.38,127.84,134.82,114.56],
+ [200.1,149.26,156.4,89.3,141.24,110.32,172.68,133.1,95.6,145.22,168.3,126.84,83.92],
+ [159.5,114.76,143.54,151.06,153.54,145.14,115.72,136.08,134.66,162.36,127.46,186.3,124.0],
+ [96.64,135.08,146.28,148.82,115.26,150.06,131.12,95.6,122.58,165.86,116.8,163.62,175.02],
+ [105.96,106.08,134.88,141.02,147.0,111.84,125.06,172.48,143.82,122.16,104.4,149.54,128.54],
+ [150.62,118.16,90.12,113.6,159.0,110.48,127.52,110.2,108.88,203.52,144.86,169.56,141.5],
+ [148.26,186.22,153.16,116.42,105.78,100.6,119.5,123.06,100.76,162.94,86.56,161.24,104.38],
+ [146.06,71.1,128.14,148.08,133.72,112.88,122.4,135.38,138.72,129.86,103.96,140.74,138.38]];
 var PAIRS = [ /* matchups by name index per week */
  [[7,1],[4,5],[8,2],[0,6],[3,9]],
  [[9,1],[8,4],[5,0],[2,3],[6,7]],
@@ -159,7 +168,13 @@ var PAIRS = [ /* matchups by name index per week */
  [[8,1],[3,4],[0,7],[5,9],[2,6]],
  [[1,3],[4,7],[9,0],[6,8],[2,5]],
  [[1,4],[7,9],[3,6],[0,2],[8,5]],
- [[9,4],[1,6],[7,2],[3,5],[0,8]]];
+ [[9,4],[1,6],[7,2],[3,5],[0,8]],
+ [[6,4],[9,2],[1,5],[7,8],[3,0]],
+ [[4,2],[5,6],[8,9],[0,1],[3,7]],
+ [[5,4],[2,8],[6,0],[9,3],[1,7]],
+ [[4,8],[0,5],[3,2],[7,6],[1,9]],
+ [[0,4],[8,3],[5,7],[2,1],[6,9]],
+ [[4,3],[7,0],[1,8],[9,5],[6,2]]];
 function realData(){
   var teams = NAMES.map(function(n,i){
     var sc=[],op=[]; for (var w=0;w<WEEKS;w++){ sc.push(PTS[i][w]===undefined?null:PTS[i][w]); op.push(null); }
@@ -228,7 +243,7 @@ function ini(n){ var p=n.trim().split(/\s+/); return (p[0][0]||'')+((p[1]||'')[0
 function short(n){ var p=n.trim().split(/\s+/); return p.length>1? p[0]+' '+p[p.length-1][0]+'.' : n; }
 function av(i,lg){ return '<span class="av'+(lg?' lg':'')+'" style="--h:'+hue(i)+'">'+esc(ini(state.teams[i].name))+'</span>'; }
 function rec(r){ return r.played? r.wins+'-'+r.loss+(r.ties?'-'+r.ties:'') : '\u2013'; }
-function sgn(x){ return (x>0?'+':'')+f1(x); }
+function sgn(x){ return x<0?'('+f1(-x)+')':f1(x); }
 function dHtml(d){ if (d===null) return '<span class="d eq">\u2013</span>'; if (d>0) return '<span class="d up">\u25b2 '+d+'</span>'; if (d<0) return '<span class="d dn">\u25bc '+(-d)+'</span>'; return '<span class="d eq">\u2013</span>'; }
 function spark(i,w){
   var v=[]; for (var k=0;k<w;k++){ var s=num(state.teams[i].scores[k]); if (s!==null) v.push(s); }
@@ -236,37 +251,62 @@ function spark(i,w){
   var lo=Math.min.apply(null,v), hi=Math.max.apply(null,v), W=84, H=24, rng=(hi-lo)||1;
   var pts=v.map(function(x,k){ return (3+(W-6)*k/(v.length-1)).toFixed(1)+','+(H-3-(H-6)*(x-lo)/rng).toFixed(1); });
   var lp=pts[pts.length-1].split(',');
-  return '<svg width="'+W+'" height="'+H+'" viewBox="0 0 '+W+' '+H+'" aria-hidden="true"><polyline fill="none" stroke="'+col(i)+'" stroke-width="2" points="'+pts.join(' ')+'"/><circle cx="'+lp[0]+'" cy="'+lp[1]+'" r="3" fill="'+col(i)+'"/></svg>';
+  return '<svg width="'+W+'" height="'+H+'" viewBox="0 0 '+W+' '+H+'" aria-hidden="true"><polyline fill="none" stroke="#2171a6" stroke-width="1.5" points="'+pts.join(' ')+'"/><circle cx="'+lp[0]+'" cy="'+lp[1]+'" r="2.5" fill="#0d3e5a"/></svg>';
 }
 
 /* ---------- views ---------- */
 function renderChips(){
-  var last=lastWeek(), h='<span class="lbl">As of week</span>';
+  var last=lastWeek(), h='';
   for (var k=1;k<=Math.max(last,1);k++) h+='<button class="chip" data-wk="'+k+'" aria-pressed="'+(asof===k)+'">'+k+'</button>';
   document.getElementById('chips').innerHTML=h;
 }
-function renderPodium(w){
-  var el=document.getElementById('podium');
+var UPDATED='December 8, 2026';
+var SMALLW={a:1,an:1,and:1,as:1,at:1,but:1,by:1,for:1,in:1,of:1,on:1,or:1,the:1,to:1,vs:1,via:1};
+function tc(str){ var w=String(str).split(' '); return w.map(function(x,k){ var lw=x.toLowerCase().replace(/[^a-z]/g,''); if(k>0&&k<w.length-1&&SMALLW[lw]) return x.charAt(0)===x.charAt(0).toLowerCase()?x:x.toLowerCase(); return x.replace(/[A-Za-z]/,function(c){return c.toUpperCase();}); }).join(' '); }
+function tcDom(){ if(!document.querySelectorAll) return; var hs=document.querySelectorAll('.ph h2'); for(var i=0;i<hs.length;i++){ var ns=hs[i].childNodes; for(var j=0;j<ns.length;j++) if(ns[j].nodeType===3) ns[j].nodeValue=tc(ns[j].nodeValue); } }
+function last(n){ var p=n.trim().split(/\s+/); return p[p.length-1]; }
+function nlist(a){ return a.length<2?a.join(''):a.length===2?a.join(' and '):a.slice(0,-1).join(', ')+' and '+a[a.length-1]; }
+function renderSummary(w){
+  var el=document.getElementById('summary'), ft=document.getElementById('foot');
+  ft.innerHTML='<b>Source and Method.</b> ESPN Fantasy Football data for league 404726 (box scores, rosters, transactions and schedule) through week '+(w||0)+'. Power ratings are z-score blends of all-play win %, season and recent scoring, and record. Playoff odds come from 4,000 simulated seasons and are model estimates, not guarantees. Updated '+UPDATED+'.';
   if(!w){ el.innerHTML=''; return; }
-  el.innerHTML=at(w).rows.slice(0,3).map(function(r){
-    return '<div class="pod"><div class="n">'+r.power+'</div>'+av(r.i)+'<div style="min-width:0"><div class="nm">'+esc(r.name)+'</div><div class="m">'+f1(r.rating)+' rating \u00b7 '+rec(r)+' \u00b7 '+f1(r.avg)+' ppg</div></div></div>';
-  }).join('');
+  var d=at(w), rows=d.rows, S=simOut(w), out=S.out, spots=S.spots;
+  var lead=rows[0], sec=rows[1];
+  var prevR=function(r){ return w>1?rowOf(w-1,r.i).power:r.power; };
+  var mover=rows.slice().sort(function(a,b){ return (prevR(b)-b.power)-(prevR(a)-a.power); })[0], mv=prevR(mover)-mover.power;
+  var best=rows.slice().sort(function(a,b){ return b.wins-a.wins||b.pf-a.pf; })[0];
+  var recRank={}; rows.slice().sort(function(a,b){ return b.wins-a.wins||b.pf-a.pf; }).forEach(function(r,k){ recRank[r.i]=k+1; });
+  var inT=out.filter(function(o){return o.po===1;}), bub=out.filter(function(o){return o.po<1&&o.po>=0.05;}), outT=out.filter(function(o){return o.po===0;}), longT=out.filter(function(o){return o.po>0&&o.po<0.05;});
+  var scs=state.teams.map(function(t,i){ return {i:i,s:num(t.scores[w-1])}; }).filter(function(x){return x.s!==null;}).sort(function(a,b){return b.s-a.s;});
+  var lgPPG=mean(rows.map(function(r){return r.avg;}));
+  var gap=rows.slice().sort(function(a,b){ return (recRank[b.i]-b.power)-(recRank[a.i]-a.power); })[0];
+  var kp=function(l,v,s){ return '<div class="kpi"><div class="kl">'+l+'</div><div class="kv">'+v+'</div><div class="ks">'+s+'</div></div>'; };
+  var cards=kp('Power Rank #1',esc(lead.name),f1(lead.rating)+' rating &middot; '+rec(lead))
+   +kp('Best Record',esc(best.name),rec(best)+' &middot; '+f1(best.pf)+' points for')
+   +kp('Playoff Field',inT.length+' of '+spots+' spots clinched',bub.length?bub.length+' still in contention':'No teams in contention')
+   +kp('Biggest Mover',mv>0?esc(mover.name):'No movement',mv>0?'Up '+mv+' to #'+mover.power:'Rankings unchanged')
+   +kp('Scoring',f1(lgPPG)+' PPG',scs.length?'High: '+f1(scs[0].s)+' ('+esc(last(state.teams[scs[0].i].name))+')':'');
+  var p=[];
+  p.push('<p><b>Power Rankings.</b> '+esc(lead.name)+' leads at '+f1(lead.rating)+' ('+rec(lead)+'), ahead of '+esc(sec.name)+' at '+f1(sec.rating)+' ('+rec(sec)+'). '+(recRank[gap.i]-gap.power>=2?(gap.i===lead.i?'The rating runs well ahead of the standings: '+esc(last(gap.name))+' is #'+recRank[gap.i]+' by record, with luck of '+sgn(gap.luck)+' wins against an all-play mark of '+f1(gap.apw)+'-'+f1(gap.apl)+'.':esc(gap.name)+' is #'+gap.power+' on the rating but #'+recRank[gap.i]+' by record, with luck of '+sgn(gap.luck)+' wins.'):'The rating and the standings broadly agree.')+'</p>');
+  p.push('<p><b>Playoff Race.</b> '+(inT.length?nlist(inT.map(function(o){return esc(last(o.r.name));}))+' '+(inT.length>1?'have':'has')+' clinched a playoff spot. ':'No team is safe yet. ')+(bub.length?'Still in contention: '+nlist(bub.map(function(o){return esc(last(o.r.name))+' ('+pctTxt(o.po)+')';}))+'. ':'')+(longT.length?nlist(longT.map(function(o){return esc(last(o.r.name))+' ('+pctTxt(o.po)+')';}))+' '+(longT.length>1?'are long shots. ':'is a long shot. '):'')+(outT.length?nlist(outT.map(function(o){return esc(last(o.r.name));}))+' '+(outT.length>1?'are':'is')+' eliminated.':'')+'</p>');
+  var pr=(PAIRS[w-1]||[]).map(function(q){ var a=num(state.teams[q[0]].scores[w-1]), b=num(state.teams[q[1]].scores[w-1]); return {w:a>=b?q[0]:q[1],l:a>=b?q[1]:q[0],m:Math.abs(a-b)}; }).sort(function(x,y){return x.m-y.m;});
+  if(pr.length) p.push('<p><b>Week '+w+'.</b> '+esc(last(state.teams[scs[0].i].name))+' had the top score at '+f1(scs[0].s)+'. The closest game was '+esc(last(state.teams[pr[0].w].name))+' over '+esc(last(state.teams[pr[0].l].name))+' by '+f1(pr[0].m)+', and the biggest margin was '+f1(pr[pr.length-1].m)+' ('+esc(last(state.teams[pr[pr.length-1].w].name))+' over '+esc(last(state.teams[pr[pr.length-1].l].name))+').</p>');
+  el.innerHTML='<div class="kpis">'+cards+'</div><div class="tk">'+p.join('')+'</div>';
 }
 function vRank(w){
   if(!w) return '<div class="panel"><div class="note">No scores yet. Add week 1 on the Data tab.</div></div>';
   var d=at(w), rows=d.rows, mx=Math.max.apply(null,rows.map(function(r){return r.rating;})), mn=Math.min.apply(null,rows.map(function(r){return r.rating;}));
-  var h='<div class="panel"><div class="ph"><h2>Week '+w+' power rankings</h2><span class="sub">Click a team for its game log</span></div><div class="scroll"><table><thead><tr><th>#</th><th>\u0394</th><th>Team</th><th>Rating</th><th class="n">Record</th><th class="n">All-play</th><th class="n">PPG</th><th class="n">Last '+state.w.win+'</th><th class="n">Luck</th><th>Form</th><th class="n">Old #</th></tr></thead><tbody>';
+  var h='<div class="panel"><div class="ph"><h2><b>Power Rankings</b>'+esc(rows[0].name)+' leads at '+f1(rows[0].rating)+', '+esc(rows[1].name)+' is next at '+f1(rows[1].rating)+'</h2><span class="sub">Click a team for its game log</span></div><div class="scroll"><table><thead><tr><th>#</th><th>\u0394</th><th>Team</th><th>Rating</th><th class="n">Record</th><th class="n">All-Play</th><th class="n">PPG</th><th class="n">Last '+state.w.win+'</th><th class="n">Luck</th><th>Form</th></tr></thead><tbody>';
   rows.forEach(function(r){
-    var c=r.power===1?'var(--gold)':r.power===2?'var(--silver)':r.power===3?'var(--bronze)':'var(--fg)';
+    var c='var(--navy)';
     var od=r.oldRank-r.power;
     h+='<tr class="row'+(hl===r.i?' sel':'')+'" data-t="'+r.i+'"><td class="rk" style="color:'+c+'">'+r.power+'</td><td>'+dHtml(delta(r,w))+'</td>'
      +'<td><div class="tm">'+av(r.i)+'<span class="tn">'+esc(r.name)+'</span></div></td>'
      +'<td class="mono">'+f1(r.rating)+'<span class="bar"><i style="width:'+Math.round(8+92*(r.rating-mn)/((mx-mn)||1))+'%"></i></span></td>'
      +'<td class="n mono">'+rec(r)+'</td><td class="n mono">'+f1(r.apw)+'-'+f1(r.apl)+'</td><td class="n mono">'+f1(r.avg)+'</td><td class="n mono">'+f1(r.form)+'</td>'
-     +'<td class="n mono '+(r.luck>0.4?'pos':r.luck<-0.4?'neg':'')+'">'+sgn(r.luck)+'</td><td>'+spark(r.i,w)+'</td>'
-     +'<td class="n mono">'+r.oldRank+'<span class="sub '+(od>0?'pos':od<0?'neg':'')+'">'+(od?(od>0?'\u25b2':'\u25bc')+Math.abs(od):'')+'</span></td></tr>';
+     +'<td class="n mono '+(r.luck>0.4?'pos':r.luck<-0.4?'neg':'')+'">'+sgn(r.luck)+'</td><td>'+spark(r.i,w)+'</td></tr>';
   });
-  h+='</tbody></table></div><div class="note">Rating blends all-play win %, season PPG, recent PPG and record as z-scores (50 is league average). Luck is actual wins minus the wins an all-play record would predict. Old # is the rank under the original spreadsheet formula, with its change in brackets.</div></div>';
+  h+='</tbody></table></div><div class="note">Rating blends all-play win %, season PPG, recent PPG and record as z-scores (50 is league average). Luck is actual wins minus the wins an all-play record would predict.</div></div>';
   if (hl!==null) h+=vDetail(w);
   return h+vNotes(w);
 }
@@ -307,7 +347,7 @@ function vNotes(w){
   if (close) notes.push(T('Closest game',f2(close.g.s-close.g.os)+' pts',esc(state.teams[close.i].name)+' over '+esc(close.g.opp.name)+' \u00b7 W'+(close.k+1)));
   if (bad) notes.push(T('Best score in a loss',f2(bad.g.s),esc(state.teams[bad.i].name)+' lost to '+esc(bad.g.opp.name)+' \u00b7 W'+(bad.k+1)));
   if (lk.length){ notes.push(T('Luckiest',esc(lk[0].name),sgn(lk[0].luck)+' wins vs all-play')); notes.push(T('Unluckiest',esc(lk[lk.length-1].name),sgn(lk[lk.length-1].luck)+' wins vs all-play')); }
-  return '<div class="panel" style="margin-top:18px"><div class="ph"><h2>League notes</h2><span class="sub">Weeks 1\u2013'+w+'</span></div><div class="grid">'+notes.join('')+'</div></div>';
+  return '<div class="panel" style="margin-top:18px"><div class="ph"><h2><b>League notes</b>season highs and lows</h2><span class="sub">Weeks 1\u2013'+w+'</span></div><div class="grid">'+notes.join('')+'</div></div>';
 }
 function vMatch(w){
   if(!w) return '<div class="panel"><div class="note">No scores yet.</div></div>';
@@ -324,34 +364,34 @@ function vMatch(w){
 }
 function vTrend(w){
   if(!w) return '<div class="panel"><div class="note">Trends appear after week 1.</div></div>';
-  var N=state.teams.length, W=800, H=60+N*32, L=40, R=130, T=24, B=28, mode=trendMode;
+  var N=state.teams.length, mode=trendMode, W=230, H=96, L=24, R=34, T=10, B=18;
   var rmin=1e9, rmax=-1e9;
-  if (mode==='rating') for (var q=1;q<=w;q++) at(q).rows.forEach(function(r){ rmin=Math.min(rmin,r.rating); rmax=Math.max(rmax,r.rating); });
+  for (var q=1;q<=w;q++) at(q).rows.forEach(function(r){ rmin=Math.min(rmin,r.rating); rmax=Math.max(rmax,r.rating); });
   var x=function(k){ return w===1?L+(W-L-R)/2:L+(W-L-R)*k/(w-1); };
   var y=function(r){ return mode==='rank'? T+(H-T-B)*(r.power-1)/Math.max(N-1,1) : T+(H-T-B)*(1-(r.rating-rmin)/((rmax-rmin)||1)); };
-  var s='<svg viewBox="0 0 '+W+' '+H+'" width="100%" role="img" aria-label="Power trend">';
-  if (mode==='rank') for (var r0=1;r0<=N;r0++){ var yy=T+(H-T-B)*(r0-1)/Math.max(N-1,1); s+='<line x1="'+L+'" x2="'+(W-R)+'" y1="'+yy+'" y2="'+yy+'" stroke="var(--line)"/><text x="'+(L-10)+'" y="'+(yy+4)+'" text-anchor="end">'+r0+'</text>'; }
-  else for (var g=0;g<=4;g++){ var v=rmin+(rmax-rmin)*g/4, yy2=T+(H-T-B)*(1-g/4); s+='<line x1="'+L+'" x2="'+(W-R)+'" y1="'+yy2+'" y2="'+yy2+'" stroke="var(--line)"/><text x="'+(L-8)+'" y="'+(yy2+4)+'" text-anchor="end">'+Math.round(v)+'</text>'; }
-  for (var k=0;k<w;k++) s+='<text x="'+x(k)+'" y="'+(H-8)+'" text-anchor="middle">W'+(k+1)+'</text>';
-  var ends=[];
-  state.teams.forEach(function(t,i){
-    var pts=[]; for (var k2=1;k2<=w;k2++){ var rr=rowOf(k2,i); pts.push([x(k2-1),y(rr)]); }
-    var on=hl===null||hl===i;
-    s+='<g opacity="'+(on?1:0.15)+'"><polyline fill="none" stroke="'+col(i)+'" stroke-width="'+(hl===i?4.5:2.6)+'" stroke-linejoin="round" stroke-linecap="round" points="'+pts.map(function(p){return p[0]+','+p[1];}).join(' ')+'"/>';
-    pts.forEach(function(p){ s+='<circle cx="'+p[0]+'" cy="'+p[1]+'" r="'+(hl===i?5:3.5)+'" fill="'+col(i)+'"/>'; });
-    ends.push({i:i,y:pts[pts.length-1][1],x:pts[pts.length-1][0],on:on}); s+='</g>';
-  });
-  ends.sort(function(a,b){return a.y-b.y;}); for (var e=1;e<ends.length;e++) if (ends[e].y-ends[e-1].y<12) ends[e].y=ends[e-1].y+12;
-  ends.forEach(function(p){ s+='<text opacity="'+(p.on?1:0.25)+'" x="'+(p.x+10)+'" y="'+(p.y+4)+'" style="fill:var(--fg)">'+esc(short(state.teams[p.i].name))+'</text>'; });
-  s+='</svg>';
-  var leg='<div class="legend">'+state.teams.map(function(t,i){ return '<button data-t="'+i+'"'+(hl===i?' style="font-weight:600"':'')+'><i style="background:'+col(i)+'"></i>'+esc(short(t.name))+'</button>'; }).join('')+'</div>';
-  return '<div class="panel"><div class="ph"><h2>Power trend</h2><div class="seg"><button data-tm="rank" aria-pressed="'+(mode==='rank')+'">Rank</button><button data-tm="rating" aria-pressed="'+(mode==='rating')+'">Rating</button></div></div><div class="scroll" style="padding:8px 12px"><div style="min-width:560px">'+s+'</div></div>'+leg+'<div class="note">Click a name to highlight a team.</div></div>';
+  var order=at(w).rows.map(function(r){return r.i;});
+  var cards=order.map(function(i){
+    var pts=[], vals=[]; for (var k=1;k<=w;k++){ var rr=rowOf(k,i); pts.push([x(k-1),y(rr)]); vals.push(mode==='rank'?rr.power:rr.rating); }
+    var cur=rowOf(w,i), prev=w>1?rowOf(w-1,i):cur;
+    var d=mode==='rank'?prev.power-cur.power:cur.rating-prev.rating;
+    var dtxt=Math.abs(d)<0.05?'<span class="d eq">no change</span>':(d>0?'<span class="d up">▲ '+(mode==='rank'?d:f1(d)):'<span class="d dn">▼ '+(mode==='rank'?-d:f1(-d)))+'</span>';
+    var grid=''; [0,0.5,1].forEach(function(g){ var yy=T+(H-T-B)*g; grid+='<line x1="'+L+'" x2="'+(W-R)+'" y1="'+yy+'" y2="'+yy+'" stroke="var(--line)" stroke-width="1"/>'; });
+    var top=mode==='rank'?'1':Math.round(rmax), bot=mode==='rank'?String(N):Math.round(rmin);
+    var svg='<svg viewBox="0 0 '+W+' '+H+'" width="100%" role="img" aria-label="'+esc(state.teams[i].name)+' trend">'+grid
+      +'<text x="'+(L-5)+'" y="'+(T+4)+'" text-anchor="end">'+top+'</text><text x="'+(L-5)+'" y="'+(H-B+4)+'" text-anchor="end">'+bot+'</text>'
+      +'<text x="'+L+'" y="'+(H-4)+'" text-anchor="start">W1</text><text x="'+(W-R)+'" y="'+(H-4)+'" text-anchor="end">W'+w+'</text>'
+      +'<polyline fill="none" stroke="#2171a6" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" points="'+pts.map(function(p){return p[0].toFixed(1)+','+p[1].toFixed(1);}).join(' ')+'"/>'
+      +'<circle cx="'+pts[pts.length-1][0].toFixed(1)+'" cy="'+pts[pts.length-1][1].toFixed(1)+'" r="3.5" fill="#0d3e5a"/>'
+      +'<text x="'+(pts[pts.length-1][0]+8).toFixed(1)+'" y="'+(pts[pts.length-1][1]+4).toFixed(1)+'" style="fill:var(--navy);font-weight:700;font-size:12px">'+(mode==='rank'?cur.power:f1(cur.rating))+'</text></svg>';
+    return '<div class="tcard"><div class="th2"><span class="tn">'+esc(state.teams[i].name)+'</span><span>'+dtxt+'</span></div>'+svg+'</div>';
+  }).join('');
+  return '<div class="panel"><div class="ph"><h2><b>Power trend</b>each team’s '+(mode==='rank'?'rank':'rating')+' by week</h2><div class="seg"><button data-tm="rank" aria-pressed="'+(mode==='rank')+'">Rank</button><button data-tm="rating" aria-pressed="'+(mode==='rating')+'">Rating</button></div></div><div class="tgrid">'+cards+'</div><div class="note">Ordered by current power rank. Rank 1 is at the top of each chart. The arrow compares this week with last week.</div></div>';
 }
 function vScores(w){
   if(!w) return '<div class="panel"><div class="note">No scores yet.</div></div>';
   var last=lastWeek(), N=state.teams.length;
   var wk=[]; for (var k=0;k<last;k++) wk.push(state.teams.map(function(t){var s=num(t.scores[k]);return s===null?-1:s;}));
-  var h='<div class="panel"><div class="ph"><h2>Results by week</h2></div><div class="scroll"><table><thead><tr><th>Team</th>';
+  var h='<div class="panel"><div class="ph"><h2><b>Results</b>every team, every week</h2></div><div class="scroll"><table><thead><tr><th>Team</th>';
   for (var j=0;j<last;j++) h+='<th class="n">W'+(j+1)+'</th>';
   h+='<th class="n">Total</th><th class="n">Avg</th><th class="n">High</th><th class="n">Low</th></tr></thead><tbody>';
   at(last).rows.forEach(function(r){
@@ -365,7 +405,7 @@ function vScores(w){
 }
 
 function rng(seed){ return function(){ seed|=0; seed=seed+0x6D2B79F5|0; var t=Math.imul(seed^seed>>>15,1|seed); t=t+Math.imul(t^t>>>7,61|t)^t; return ((t^t>>>14)>>>0)/4294967296; }; }
-var SCHED = {8:[[4,6],[2,9],[5,1],[8,7],[0,3]],9:[[2,4],[6,5],[9,8],[1,0],[7,3]],10:[[4,5],[8,2],[0,6],[3,9],[7,1]],11:[[8,4],[5,0],[2,3],[6,7],[9,1]],12:[[4,0],[3,8],[7,5],[1,2],[9,6]],13:[[3,4],[0,7],[8,1],[5,9],[2,6]],14:[[4,7],[1,3],[9,0],[6,8],[2,5]]};
+var SCHED = {14:[[7,4],[3,1],[0,9],[8,6],[5,2]]};
 function erf(x){ var t=1/(1+0.3275911*Math.abs(x)), y=1-(((((1.061405429*t-1.453152027)*t)+1.421413741)*t-0.284496736)*t+0.254829592)*t*Math.exp(-x*x); return x>=0?y:-y; }
 function Phi(x){ return 0.5*(1+erf(x/Math.SQRT2)); }
 function schedModel(w){
@@ -378,7 +418,7 @@ function vSched(){
   var w=lastWeek(); if(!w) return '<div class="panel"><div class="note">No scores yet.</div></div>';
   var N=state.teams.length, m=schedModel(w), weeks=Object.keys(SCHED).map(Number).filter(function(k){return k>w&&k<=state.w.reg;}).sort(function(a,b){return a-b;});
   if(!weeks.length) return '<div class="panel"><div class="note">No remaining regular-season games.</div></div>';
-  var nx=weeks[0], h='<div class="panel"><div class="ph"><h2>Week '+nx+' matchups</h2><span class="sub">Win chance from current ratings and scoring spread. Most confident picks first, favorite on the left; the middle shows projected scores.</span></div><div class="sbg">';
+  var nx=weeks[0], h='<div class="panel"><div class="ph"><h2><b>Week '+nx+' matchups</b>win chances from current ratings</h2><span class="sub">Most confident picks first, favorite on the left; the middle shows projected scores.</span></div><div class="sbg">';
   SCHED[nx].map(function(pq){ var a=pq[0], b=pq[1], pa=winProb(m,a,b); return pa>=0.5?[a,b,pa]:[b,a,1-pa]; }).sort(function(x,y){ return Math.abs(y[2]-0.5)-Math.abs(x[2]-0.5); }).forEach(function(q){
     var a=q[0], b=q[1], pa=q[2];
     function side(i,p,right){ var st='<div class="sbt"><span class="tn">'+esc(state.teams[i].name)+'</span><span class="sc">'+Math.round(p*100)+'%</span></div>'; return '<div class="sbs'+(right?' r':'')+(p>=0.5?' w':' l')+'">'+(right?st+av(i):av(i)+st)+'</div>'; }
@@ -393,7 +433,7 @@ function vSched(){
   });
   var order=info.slice().sort(function(a,b){return b.avg-a.avg;}); order.forEach(function(x,k){ x.sos=k+1; });
   var ratings=state.teams.map(function(_,i){return m[i].r.rating;}).slice().sort(function(a,b){return b-a;});
-  h+='<div class="panel" style="margin-top:18px"><div class="ph"><h2>Remaining schedule</h2><span class="sub">Cells show the opponent. Red is a tougher opponent, green an easier one.</span></div><div class="scroll"><table><thead><tr><th>Team</th>';
+  h+='<div class="panel" style="margin-top:18px"><div class="ph"><h2><b>Remaining schedule</b>who each team still plays</h2><span class="sub">Cells show the opponent. Red is a tougher opponent, green an easier one.</span></div><div class="scroll"><table><thead><tr><th>Team</th>';
   weeks.forEach(function(wk){ h+='<th class="n">W'+wk+'</th>'; });
   h+='<th class="n">Avg opp rating</th><th class="n">Schedule</th><th class="n">Exp. wins</th></tr></thead><tbody>';
   at(w).rows.forEach(function(r){
@@ -408,9 +448,10 @@ function vSched(){
   });
   return h+'</tbody></table></div><div class="note">Opponent color reflects the opponent\'s current power rating. Schedule rank 1 is the hardest remaining slate. Expected wins add up the win chance for each remaining game.</div></div>';
 }
-function pctTxt(p){ return p>=0.995?'&gt;99%':(p<0.005?'&lt;1%':Math.round(p*100)+'%'); }
-function vOutlook(w){
-  if(!w) return '<div class="panel"><div class="note">Outlook appears after week 1.</div></div>';
+function pctTxt(p){ return p===1?'100%':p>=0.995?'&gt;99%':(p<0.005?'&lt;1%':Math.round(p*100)+'%'); }
+var SIMC={};
+function simOut(w){
+  var key=w+'|'+JSON.stringify(state.w); if(SIMC[key]) return SIMC[key];
   var W=state.w, R=Math.max(W.reg,w), N=state.teams.length, spots=Math.min(W.spots,N), rows=at(w).rows, SIMS=4000, rand=rng(2026+w);
   function norm(){ var u=0,v=0; while(!u) u=rand(); while(!v) v=rand(); return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*v); }
   var lgsd=Math.sqrt(mean(rows.map(function(r){return r.sd*r.sd;}))) || 25;
@@ -436,65 +477,204 @@ function vOutlook(w){
   }
   var out=rows.map(function(r,k){ var d=dist[k].slice().sort(function(a,b){return a-b;}); return {r:r,po:po[k]/SIMS,top:top[k]/SIMS,ew:sumW[k]/SIMS,lo:d[Math.floor(SIMS*0.1)],hi:d[Math.floor(SIMS*0.9)]}; });
   out.sort(function(a,b){ return b.po-a.po||b.ew-a.ew; });
+  return (SIMC[key]={out:out,SIMS:SIMS,spots:spots,N:N,W:W,rows:rows});
+}
+function vOutlook(w){
+  if(!w) return '<div class="panel"><div class="note">Outlook appears after week 1.</div></div>';
+  var S=simOut(w), out=S.out, SIMS=S.SIMS, spots=S.spots, N=S.N, W=S.W;
   function sl(k,l,min,max){ return '<div class="slider"><label for="s_'+k+'">'+l+'</label><input id="s_'+k+'" type="range" min="'+min+'" max="'+max+'" step="1" value="'+W[k]+'" data-w="'+k+'"><span class="mono" id="v_'+k+'">'+W[k]+'</span></div>'; }
-  var h='<div class="panel"><div class="ph"><h2>Season outlook after week '+w+'</h2><span class="sub">'+SIMS+' simulated seasons</span></div><div class="mth" style="padding-bottom:4px"><div>'+sl('spots','Playoff spots',2,Math.max(2,N-1))+'</div><div>'+sl('reg','Regular-season weeks',w,17)+'</div></div><div class="scroll"><table><thead><tr><th>Team</th><th class="n">Now</th><th class="n">Proj. wins</th><th>Playoff odds</th><th class="n">#1 seed</th><th class="n">Power #</th></tr></thead><tbody>';
-  out.forEach(function(o){
-    h+='<tr class="row'+(hl===o.r.i?' sel':'')+'" data-t="'+o.r.i+'"><td><div class="tm">'+av(o.r.i)+'<span class="tn">'+esc(o.r.name)+'</span></div></td><td class="n mono">'+rec(o.r)+'</td><td class="n mono">'+f1(o.ew)+'</td>'
-     +'<td class="mono">'+pctTxt(o.po)+'<span class="bar"><i style="width:'+Math.round(o.po*100)+'%"></i></span></td><td class="n mono">'+pctTxt(o.top)+'</td><td class="n mono">'+o.r.power+'</td></tr>';
+  var h='<div class="panel"><div class="ph"><h2><b>Season outlook</b>'+esc(out[0].r.name)+' has the best odds, '+pctTxt(out[0].po)+' to make the playoffs</h2><span class="sub">'+SIMS+' simulated seasons</span></div><div class="mth" style="padding-bottom:4px"><div>'+sl('spots','Playoff spots',2,Math.max(2,N-1))+'</div><div>'+sl('reg','Regular-season weeks',w,17)+'</div></div><div class="scroll"><table><thead><tr><th>Team</th><th class="n">Now</th><th class="n">Proj. Wins</th><th>Playoff Odds</th><th class="n">#1 Seed</th><th class="n">Power #</th><th>Status</th></tr></thead><tbody>';
+  out.forEach(function(o,oi){
+    var stt=o.po===1?['in','Clinched']:o.po===0?['out','Eliminated']:o.po>=0.9?['in','Very likely']:o.po>=0.5?['mid','Likely']:o.po>=0.05?['mid','Bubble']:['out','Long shot'];
+    h+='<tr class="row'+(hl===o.r.i?' sel':'')+(oi===spots-1?' cut':'')+'" data-t="'+o.r.i+'"><td><div class="tm">'+av(o.r.i)+'<span class="tn">'+esc(o.r.name)+'</span></div></td><td class="n mono">'+rec(o.r)+'</td><td class="n mono">'+f1(o.ew)+'</td>'
+     +'<td class="mono">'+(o.po===0?'0%':pctTxt(o.po))+'<span class="bar"><i style="width:'+Math.round(o.po*100)+'%"></i></span></td><td class="n mono">'+pctTxt(o.top)+'</td><td class="n mono">'+o.r.power+'</td><td><span class="st '+stt[0]+'">'+stt[1]+'</span></td></tr>';
   });
-  return h+'</tbody></table></div><div class="note">Each simulated season draws a true scoring level for every team, pulled toward the league average because a few weeks is a small sample, then draws weekly scores around it. Seeds go by wins, then points for. Weeks with a published ESPN schedule use the real matchups, and any later week uses random pairings. Treat the odds as rough.</div></div>';
+  return h+'</tbody></table></div><div class="note">Each simulated season draws a true scoring level for every team, pulled toward the league average because a few weeks is a small sample, then draws weekly scores around it. Seeds go by wins, then points for. Weeks with a published ESPN schedule use the real matchups, and any later week uses random pairings. Treat the odds as rough. The solid line marks the playoff cut.</div></div>';
 }
 /* ---------- week 6 intel (ESPN box scores + transaction log) ---------- */
 var W6 = [
- [["Matt Ender",145.14,[["RB","James Cook III","RB",24.3,20.4,""],["WR","Nico Collins","WR",10.9,17.5,""],["WR","Luther Burden III","WR",17.5,12.7,""],["RB","Jaylen Warren","RB",9.8,15.4,""],["TE","Dalton Kincaid","TE",10.8,8.8,""],["QB","Bryce Young","QB",19.84,18.8,""],["BE","RJ Harvey","RB",14.6,9.5,""],["IR","Caleb Williams","QB",18.5,17.2,""],["FLEX","Carnell Tate","WR",19,11.2,""],["FLEX","Xavier Worthy","WR",14.3,11.3,""],["DST","Seahawks D/ST","DST",3,6.1,""],["BE","Colston Loveland","TE",18.5,8.7,""],["FLEX","Rachaad White","RB",15.7,10.7,""],["BE","Tyjae Spears","RB",1.8,8.8,""]]],["Austin Mayland",134.6,[["RB","Bijan Robinson","RB",7.3,24,""],["TE","Trey McBride","TE",12.3,17.5,""],["FLEX","CeeDee Lamb","WR",16,19.3,""],["WR","Zay Flowers","WR",12.7,14.5,""],["QB","Jayden Daniels","QB",23,20.6,""],["BE","TreVeyon Henderson","RB",3,8.9,""],["WR","Romeo Doubs","WR",11.2,9.5,"INJURY_RESERVE"],["FLEX","Alvin Kamara","RB",14.9,10.2,""],["FLEX","Keenan Allen","WR",16.2,9.5,""],["BE","Brian Robinson Jr.","RB",3,7.7,""],["RB","Kendre Miller","RB",9,9.3,""],["DST","Chiefs D/ST","DST",12,7.5,""]]]],
- [["Dean Mizrahi",112.88,[["FLEX","Puka Nacua","WR",14,23.7,""],["FLEX","Terry McLaurin","WR",3.7,12.7,"DOUBTFUL"],["WR","Josh Downs","WR",8.7,10.1,""],["TE","George Kittle","TE",17.9,15.3,""],["QB","Matthew Stafford","QB",16.88,20.5,""],["WR","Matthew Golden","WR",24.4,16.2,""],["FLEX","Dallas Goedert","TE",12.1,10.3,""],["BE","Oronde Gadsden","TE",4.7,3.2,""],["RB","Emanuel Wilson","RB",5.2,15.4,""],["DST","Steelers D/ST","DST",9,7.8,""],["RB","MarShawn Lloyd","RB",1,11.2,""]]],["Jorge Fernandez",110.48,[["FLEX","A.J. Brown","WR",5.7,13,"QUESTIONABLE"],["DST","Texans D/ST","DST",1,6.4,""],["BE","Chris Godwin Jr.","WR",7.7,6.6,""],["RB","Bucky Irving","RB",6.9,16.7,""],["BE","Stefon Diggs","WR",16.4,10.8,""],["WR","Mike Evans","WR",12.4,15.3,"QUESTIONABLE"],["RB","Chuba Hubbard","RB",21.1,15.3,""],["BE","Blake Corum","RB",14,9.1,""],["WR","Jalen Coker","WR",15.7,14.3,""],["QB","Patrick Mahomes","QB",10.48,19.3,""],["FLEX","Devaughn Vele","WR",7.2,11.3,""],["FLEX","Tre Tucker","WR",26.7,10.4,""],["TE","Jake Ferguson","TE",3.3,7,""]]]],
- [["Jordan Lande",111.84,[["RB","Derrick Henry","RB",5,19.3,""],["RB","Kyren Williams","RB",9.7,21.6,""],["WR","Rome Odunze","WR",6.9,10.6,""],["BE","Courtland Sutton","WR",3.9,8.5,""],["WR","DK Metcalf","WR",20.3,11.9,""],["FLEX","Rhamondre Stevenson","RB",3.6,13.6,""],["IR","Rico Dowdle","RB",7.9,6.5,""],["FLEX","Jakobi Meyers","WR",13.3,9.7,""],["FLEX","Germie Bernard","WR",25.7,10,""],["TE","Pat Freiermuth","TE",3.1,11.2,""],["QB","Jordan Love","QB",20.24,22,""],["DST","Jets D/ST","DST",4,7,""]]],["Bryan Rosen",110.32,[["FLEX","Ashton Jeanty","RB",15.8,19.6,""],["WR","Jaxon Smith-Njigba","WR",27.4,20.6,""],["FLEX","Ladd McConkey","WR",2.7,10.6,"QUESTIONABLE"],["QB","Dak Prescott","QB",11.02,17.7,""],["RB","D'Andre Swift","RB",23,15.5,""],["WR","Parker Washington","WR",10.4,15.9,""],["TE","Harold Fannin Jr.","TE",1.9,10.4,""],["RB","J.K. Dobbins","RB",13.6,10.6,""],["BE","Mike Washington Jr.","RB",6,4.1,""],["FLEX","Denzel Boston","WR",2.5,13.9,""],["DST","Colts D/ST","DST",2,6,""],["BE","Hunter Henry","TE",14.8,7.8,""],["BE","Khalil Shakir","WR",13.4,11.8,""]]]],
- [["Edsall Hilty",145.84,[["WR","George Pickens","WR",13.3,13.9,""],["FLEX","Christian Watson","WR",9.4,16.8,""],["WR","Malik Nabers","WR",30.5,17.9,""],["BE","Omarion Hampton","RB",7.9,9.2,""],["FLEX","Chris Olave","WR",14.3,18,""],["TE","Isaiah Likely","TE",23.9,15.1,""],["BE","Jaylen Waddle","WR",6.4,9.7,""],["RB","Javonte Williams","RB",13,17.3,""],["DST","Rams D/ST","DST",2,7.4,""],["BE","Kenny Gainwell","RB",3.4,8.9,""],["RB","Woody Marks","RB",10.1,11.8,""],["BE","Keaton Mitchell","RB",0.4,7.7,""],["FLEX","Juwan Johnson","TE",0,10.9,""],["QB","Trevor Lawrence","QB",29.34,18.2,""],["BE","Emmett Johnson","RB",4.4,5.2,""]]],["Kenny Keller",104.7,[["QB","Drake Maye","QB",23.8,20.9,""],["TE","Brock Bowers","TE",11,20.4,""],["WR","Davante Adams","WR",6.9,16.6,"OUT"],["RB","Kenneth Walker III","RB",29.9,24.3,""],["FLEX","Tee Higgins","WR",null,0,""],["WR","Marvin Harrison Jr.","WR",6.4,3.6,""],["FLEX","Travis Kelce","TE",9.3,11.7,""],["DST","Patriots D/ST","DST",5,7.1,""],["RB","Braelon Allen","RB",12.4,14.9,""],["FLEX","Tyreek Hill","WR",null,null,"QUESTIONABLE"],["BE","Josh Jacobs","RB",0,0,"DAY_TO_DAY"]]]],
- [["Jordan Schneider",150.06,[["RB","Christian McCaffrey","RB",30.7,21.8,""],["WR","Emeka Egbuka","WR",17.8,11.2,""],["FLEX","Tetairoa McMillan","WR",14.6,16.5,""],["WR","Drake London","WR",12.2,16.5,""],["FLEX","DeVonta Smith","WR",20.5,13.9,""],["BE","Cam Skattebo","RB",0,9.2,""],["TE","Tucker Kraft","TE",8.7,12.3,""],["QB","Brock Purdy","QB",17.36,22.1,""],["BE","Kaelon Black","RB",4.7,5.8,""],["BE","Justin Herbert","QB",8.76,11.9,""],["FLEX","Wan'Dale Robinson","WR",5.2,9.5,""],["DST","Ravens D/ST","DST",8,7.6,""],["RB","Dameon Pierce","RB",15,12.7,""],["BE","Browns D/ST","DST",8,6.3,""]]],["Andrew Goldsmith",100.6,[["RB","Jonathan Taylor","RB",21.1,20.3,""],["QB","Josh Allen","QB",18.3,25.9,""],["RB","Bhayshul Tuten","RB",24.7,13.1,""],["WR","Garrett Wilson","WR",8.4,15.3,""],["FLEX","Tony Pollard","RB",7.6,14.8,""],["WR","Michael Wilson","WR",7.2,14.4,""],["TE","Tyler Higbee","TE",4.2,7.2,""],["FLEX","Brandin Cooks","WR",2.3,6.2,""],["DST","Giants D/ST","DST",1,6.6,""],["BE","Ja'Kobi Lane","WR",8,4.7,""],["FLEX","Tyler Allgeier","RB",5.8,12.7,""]]]]
+ [["Ender",145.14,[["RB","James Cook III","RB",24.3,20.4,""],["WR","Nico Collins","WR",10.9,17.5,""],["WR","Luther Burden III","WR",17.5,12.7,""],["RB","Jaylen Warren","RB",9.8,15.4,""],["TE","Dalton Kincaid","TE",10.8,8.8,""],["QB","Bryce Young","QB",19.84,18.8,""],["BE","RJ Harvey","RB",14.6,9.5,""],["IR","Caleb Williams","QB",18.5,17.2,""],["FLEX","Carnell Tate","WR",19,11.2,""],["FLEX","Xavier Worthy","WR",14.3,11.3,""],["DST","Seahawks D/ST","DST",3,6.1,""],["BE","Colston Loveland","TE",18.5,8.7,""],["FLEX","Rachaad White","RB",15.7,10.7,""],["BE","Tyjae Spears","RB",1.8,8.8,""]]],["Austin",134.6,[["RB","Bijan Robinson","RB",7.3,24,""],["TE","Trey McBride","TE",12.3,17.5,""],["FLEX","CeeDee Lamb","WR",16,19.3,""],["WR","Zay Flowers","WR",12.7,14.5,""],["QB","Jayden Daniels","QB",23,20.6,""],["BE","TreVeyon Henderson","RB",3,8.9,""],["WR","Romeo Doubs","WR",11.2,9.5,"INJURY_RESERVE"],["FLEX","Alvin Kamara","RB",14.9,10.2,""],["FLEX","Keenan Allen","WR",16.2,9.5,""],["BE","Brian Robinson Jr.","RB",3,7.7,""],["RB","Kendre Miller","RB",9,9.3,""],["DST","Chiefs D/ST","DST",12,7.5,""]]]],
+ [["Dean",112.88,[["FLEX","Puka Nacua","WR",14,23.7,""],["FLEX","Terry McLaurin","WR",3.7,12.7,"DOUBTFUL"],["WR","Josh Downs","WR",8.7,10.1,""],["TE","George Kittle","TE",17.9,15.3,""],["QB","Matthew Stafford","QB",16.88,20.5,""],["WR","Matthew Golden","WR",24.4,16.2,""],["FLEX","Dallas Goedert","TE",12.1,10.3,""],["BE","Oronde Gadsden","TE",4.7,3.2,""],["RB","Emanuel Wilson","RB",5.2,15.4,""],["DST","Steelers D/ST","DST",9,7.8,""],["RB","MarShawn Lloyd","RB",1,11.2,""]]],["Jorge",110.48,[["FLEX","A.J. Brown","WR",5.7,13,"QUESTIONABLE"],["DST","Texans D/ST","DST",1,6.4,""],["BE","Chris Godwin Jr.","WR",7.7,6.6,""],["RB","Bucky Irving","RB",6.9,16.7,""],["BE","Stefon Diggs","WR",16.4,10.8,""],["WR","Mike Evans","WR",12.4,15.3,"QUESTIONABLE"],["RB","Chuba Hubbard","RB",21.1,15.3,""],["BE","Blake Corum","RB",14,9.1,""],["WR","Jalen Coker","WR",15.7,14.3,""],["QB","Patrick Mahomes","QB",10.48,19.3,""],["FLEX","Devaughn Vele","WR",7.2,11.3,""],["FLEX","Tre Tucker","WR",26.7,10.4,""],["TE","Jake Ferguson","TE",3.3,7,""]]]],
+ [["Lande",111.84,[["RB","Derrick Henry","RB",5,19.3,""],["RB","Kyren Williams","RB",9.7,21.6,""],["WR","Rome Odunze","WR",6.9,10.6,""],["BE","Courtland Sutton","WR",3.9,8.5,""],["WR","DK Metcalf","WR",20.3,11.9,""],["FLEX","Rhamondre Stevenson","RB",3.6,13.6,""],["IR","Rico Dowdle","RB",7.9,6.5,""],["FLEX","Jakobi Meyers","WR",13.3,9.7,""],["FLEX","Germie Bernard","WR",25.7,10,""],["TE","Pat Freiermuth","TE",3.1,11.2,""],["QB","Jordan Love","QB",20.24,22,""],["DST","Jets D/ST","DST",4,7,""]]],["Rosen",110.32,[["FLEX","Ashton Jeanty","RB",15.8,19.6,""],["WR","Jaxon Smith-Njigba","WR",27.4,20.6,""],["FLEX","Ladd McConkey","WR",2.7,10.6,"QUESTIONABLE"],["QB","Dak Prescott","QB",11.02,17.7,""],["RB","D'Andre Swift","RB",23,15.5,""],["WR","Parker Washington","WR",10.4,15.9,""],["TE","Harold Fannin Jr.","TE",1.9,10.4,""],["RB","J.K. Dobbins","RB",13.6,10.6,""],["BE","Mike Washington Jr.","RB",6,4.1,""],["FLEX","Denzel Boston","WR",2.5,13.9,""],["DST","Colts D/ST","DST",2,6,""],["BE","Hunter Henry","TE",14.8,7.8,""],["BE","Khalil Shakir","WR",13.4,11.8,""]]]],
+ [["Deeny",145.84,[["WR","George Pickens","WR",13.3,13.9,""],["FLEX","Christian Watson","WR",9.4,16.8,""],["WR","Malik Nabers","WR",30.5,17.9,""],["BE","Omarion Hampton","RB",7.9,9.2,""],["FLEX","Chris Olave","WR",14.3,18,""],["TE","Isaiah Likely","TE",23.9,15.1,""],["BE","Jaylen Waddle","WR",6.4,9.7,""],["RB","Javonte Williams","RB",13,17.3,""],["DST","Rams D/ST","DST",2,7.4,""],["BE","Kenny Gainwell","RB",3.4,8.9,""],["RB","Woody Marks","RB",10.1,11.8,""],["BE","Keaton Mitchell","RB",0.4,7.7,""],["FLEX","Juwan Johnson","TE",0,10.9,""],["QB","Trevor Lawrence","QB",29.34,18.2,""],["BE","Emmett Johnson","RB",4.4,5.2,""]]],["Kenny",104.7,[["QB","Drake Maye","QB",23.8,20.9,""],["TE","Brock Bowers","TE",11,20.4,""],["WR","Davante Adams","WR",6.9,16.6,"OUT"],["RB","Kenneth Walker III","RB",29.9,24.3,""],["FLEX","Tee Higgins","WR",null,0,""],["WR","Marvin Harrison Jr.","WR",6.4,3.6,""],["FLEX","Travis Kelce","TE",9.3,11.7,""],["DST","Patriots D/ST","DST",5,7.1,""],["RB","Braelon Allen","RB",12.4,14.9,""],["FLEX","Tyreek Hill","WR",null,null,"QUESTIONABLE"],["BE","Josh Jacobs","RB",0,0,"DAY_TO_DAY"]]]],
+ [["Schneider",150.06,[["RB","Christian McCaffrey","RB",30.7,21.8,""],["WR","Emeka Egbuka","WR",17.8,11.2,""],["FLEX","Tetairoa McMillan","WR",14.6,16.5,""],["WR","Drake London","WR",12.2,16.5,""],["FLEX","DeVonta Smith","WR",20.5,13.9,""],["BE","Cam Skattebo","RB",0,9.2,""],["TE","Tucker Kraft","TE",8.7,12.3,""],["QB","Brock Purdy","QB",17.36,22.1,""],["BE","Kaelon Black","RB",4.7,5.8,""],["BE","Justin Herbert","QB",8.76,11.9,""],["FLEX","Wan'Dale Robinson","WR",5.2,9.5,""],["DST","Ravens D/ST","DST",8,7.6,""],["RB","Dameon Pierce","RB",15,12.7,""],["BE","Browns D/ST","DST",8,6.3,""]]],["AGz",100.6,[["RB","Jonathan Taylor","RB",21.1,20.3,""],["QB","Josh Allen","QB",18.3,25.9,""],["RB","Bhayshul Tuten","RB",24.7,13.1,""],["WR","Garrett Wilson","WR",8.4,15.3,""],["FLEX","Tony Pollard","RB",7.6,14.8,""],["WR","Michael Wilson","WR",7.2,14.4,""],["TE","Tyler Higbee","TE",4.2,7.2,""],["FLEX","Brandin Cooks","WR",2.3,6.2,""],["DST","Giants D/ST","DST",1,6.6,""],["BE","Ja'Kobi Lane","WR",8,4.7,""],["FLEX","Tyler Allgeier","RB",5.8,12.7,""]]]]
 ];
 /* waiver moves processed Oct 14-18: [day, team, added, dropped, FAAB $] */
 var TX6 = [
- ["Oct 18","Matt Ender","Tyjae Spears","Jaleel McLaughlin",0],["Oct 18","Edsall Hilty","Emmett Johnson","Tyler Shough",0],["Oct 18","Jordan Schneider","Browns D/ST","Kenyon Sadiq",0],["Oct 18","Jorge Fernandez","Jake Ferguson","KC Concepcion",1],
- ["Oct 17","Kenny Keller","Josh Jacobs","Rashod Bateman",112],
- ["Oct 16","Matt Ender","Rachaad White","Josh Jacobs",0],["Oct 16","Bryan Rosen","Khalil Shakir","49ers D/ST",0],["Oct 16","Jordan Lande","Jets D/ST","Bengals D/ST",0],["Oct 16","Andrew Goldsmith","Tyler Allgeier","Brenton Strange",2],["Oct 16","Edsall Hilty","Trevor Lawrence","Seth McGowan",5],
- ["Oct 15","Matt Ender","Colston Loveland","Trevor Lawrence",15],["Oct 15","Andrew Goldsmith","Ja'Kobi Lane","Roman Wilson",0],["Oct 15","Andrew Goldsmith","Giants D/ST","Bears D/ST",0],
- ["Oct 14","Matt Ender","Seahawks D/ST","Cowboys D/ST",0],["Oct 14","Bryan Rosen","Hunter Henry","",0],["Oct 14","Andrew Goldsmith","Brandin Cooks","Tyler Allgeier",0],["Oct 14","Andrew Goldsmith","Tyler Higbee","T.J. Hockenson",0],["Oct 14","Jordan Schneider","Dameon Pierce","Deebo Samuel Sr.",1]
+ ["Oct 18","Ender","Tyjae Spears","Jaleel McLaughlin",0],["Oct 18","Deeny","Emmett Johnson","Tyler Shough",0],["Oct 18","Schneider","Browns D/ST","Kenyon Sadiq",0],["Oct 18","Jorge","Jake Ferguson","KC Concepcion",1],
+ ["Oct 17","Kenny","Josh Jacobs","Rashod Bateman",112],
+ ["Oct 16","Ender","Rachaad White","Josh Jacobs",0],["Oct 16","Rosen","Khalil Shakir","49ers D/ST",0],["Oct 16","Lande","Jets D/ST","Bengals D/ST",0],["Oct 16","AGz","Tyler Allgeier","Brenton Strange",2],["Oct 16","Deeny","Trevor Lawrence","Seth McGowan",5],
+ ["Oct 15","Ender","Colston Loveland","Trevor Lawrence",15],["Oct 15","AGz","Ja'Kobi Lane","Roman Wilson",0],["Oct 15","AGz","Giants D/ST","Bears D/ST",0],
+ ["Oct 14","Ender","Seahawks D/ST","Cowboys D/ST",0],["Oct 14","Rosen","Hunter Henry","",0],["Oct 14","AGz","Brandin Cooks","Tyler Allgeier",0],["Oct 14","AGz","Tyler Higbee","T.J. Hockenson",0],["Oct 14","Schneider","Dameon Pierce","Deebo Samuel Sr.",1]
 ];
 var STORY6 = [
- {h:"Ender beats Mayland by 10.5, thanks to Bijan's bad day",
+ {h:"Ender beats Austin by 10.5, thanks to Bijan's bad day",
   t:"Austin's Bijan Robinson scored 7.3 when he was projected for 24.0. That 16.7-point miss is bigger than the 10.5-point loss. Keenan Allen (16.2) and Alvin Kamara (14.9) did their best to keep it close, and Romeo Doubs gave 11.2 even with an IR tag now on his name. Ender dropped Josh Jacobs on Friday, picked up Rachaad White, and got 15.7 from him in a flex spot. Carnell Tate added 19.0. Ender also left Colston Loveland (18.5) on the bench and won anyway, which is a bit of a show-off move."},
- {h:"Mizrahi squeaks past Fernandez, who left good players on the bench",
+ {h:"Dean squeaks past Jorge, who left good players on the bench",
   t:"Dean got just 14.0 from Puka Nacua and 1.0 from MarShawn Lloyd and still won. Matthew Golden (24.4) and George Kittle (17.9) bailed him out. Jorge started A.J. Brown (5.7) and Devaughn Vele (7.2) while Stefon Diggs (16.4) and Blake Corum (14.0) sat on his bench. Starting either one wins the game, because the margin was only 2.4. Tre Tucker (26.7) and Chuba Hubbard (21.1) played great for him, and Patrick Mahomes gave him 10.5, which did not help."},
  {h:"Lande wins by 1.5 while Rosen sits his best players",
-  t:"Derrick Henry (5.0) and Kyren Williams (9.7) scored 26.2 points less than projected, and Lande still won. Germie Bernard (25.7) and DK Metcalf (20.3) saved him. Bryan Rosen lost by 1.5 with Hunter Henry (14.8) and Khalil Shakir (13.4) on his bench, both pickups from this week. They sat behind Harold Fannin (1.9) and Ladd McConkey (2.7). Starting either one wins the game. Jaxon Smith-Njigba (27.4) and D'Andre Swift (23.0) deserved better, and 27 points left on the bench is a lot."},
- {h:"Edsall crushes Keller, who starts two players with zero points",
-  t:"Edsall picked up Trevor Lawrence for $5 after Ender cut him, and Lawrence scored 29.3. Malik Nabers (30.5) and Isaiah Likely (23.9) had big games too. Kenny started Tee Higgins and Tyreek Hill and got nothing from either, then lost by 41.1. Brock Bowers (11.0) and Davante Adams (6.9) came in well under projection, and Kenneth Walker (29.9) and Drake Maye (23.8) did what they could. Kenny's $112 pickup, Josh Jacobs, scored 0 on the bench and is listed day-to-day."},
+  t:"Derrick Henry (5.0) and Kyren Williams (9.7) scored 26.2 points less than projected, and Lande still won. Germie Bernard (25.7) and DK Metcalf (20.3) saved him. Rosen lost by 1.5 with Hunter Henry (14.8) and Khalil Shakir (13.4) on his bench, both pickups from this week. They sat behind Harold Fannin (1.9) and Ladd McConkey (2.7). Starting either one wins the game. Jaxon Smith-Njigba (27.4) and D'Andre Swift (23.0) deserved better, and 27 points left on the bench is a lot."},
+ {h:"Deeny crushes Kenny, who starts two players with zero points",
+  t:"Deeny picked up Trevor Lawrence for $5 after Ender cut him, and Lawrence scored 29.3. Malik Nabers (30.5) and Isaiah Likely (23.9) had big games too. Kenny started Tee Higgins and Tyreek Hill and got nothing from either, then lost by 41.1. Brock Bowers (11.0) and Davante Adams (6.9) came in well under projection, and Kenneth Walker (29.9) and Drake Maye (23.8) did what they could. Kenny's $112 pickup, Josh Jacobs, scored 0 on the bench and is listed day-to-day."},
  {h:"Schneider wins by 49.5, the biggest blowout of the week",
-  t:"Christian McCaffrey scored 30.7, the highest score of the week. DeVonta Smith (20.5), Emeka Egbuka (17.8) and Dameon Pierce (15.0, a waiver pickup) all beat their projections. Andrew Goldsmith got 24.7 from Bhayshul Tuten and not much from anyone else. Josh Allen scored 7.6 less than projected, and his pickups didn't help: Brandin Cooks 2.3, Tyler Higbee 4.2, Tyler Allgeier 5.8 and the Giants defense 1.0. Ja'Kobi Lane scored 8.0 on his bench."}
+  t:"Christian McCaffrey scored 30.7, the highest score of the week. DeVonta Smith (20.5), Emeka Egbuka (17.8) and Dameon Pierce (15.0, a waiver pickup) all beat their projections. AGz got 24.7 from Bhayshul Tuten and not much from anyone else. Josh Allen scored 7.6 less than projected, and his pickups didn't help: Brandin Cooks 2.3, Tyler Higbee 4.2, Tyler Allgeier 5.8 and the Giants defense 1.0. Ja'Kobi Lane scored 8.0 on his bench."}
 ];
 var TX7 = [
- ["Oct 21","Andrew Goldsmith","Kirk Cousins","",0],["Oct 21","Andrew Goldsmith","Broncos D/ST","Giants D/ST",0],["Oct 21","Bryan Rosen","Cowboys D/ST","Colts D/ST",0],["Oct 21","Matt Ender","Deebo Samuel Sr.","Seahawks D/ST",0],["Oct 21","Jordan Schneider","Kyler Murray","Justin Herbert",0],["Oct 21","Andrew Goldsmith","Christian Kirk","Tyler Allgeier",1],["Oct 21","Dean Mizrahi","Titans D/ST","Terry McLaurin",3],["Oct 21","Edsall Hilty","Tyler Shough","Keaton Mitchell",6],["Oct 21","Austin Mayland","Kyle Pitts Sr.","James Conner",8],["Oct 21","Jordan Lande","DeMario Douglas","Courtland Sutton",9],
- ["Oct 22","Jordan Schneider","Bengals D/ST","Ravens D/ST",0],["Oct 22","Jorge Fernandez","T.J. Hockenson","Chris Godwin Jr.",0],["Oct 22","Dean Mizrahi","Courtland Sutton","Oronde Gadsden",4],["Oct 22","Dean Mizrahi","Tyler Allgeier","Titans D/ST",5],
- ["Oct 24","Jordan Schneider","Makai Lemon","Wan'Dale Robinson",0],["Oct 24","Jordan Schneider","Chris Godwin Jr.","Bengals D/ST",1],["Oct 24","Dean Mizrahi","Colby Parkinson","MarShawn Lloyd",1],["Oct 24","Bryan Rosen","Konata Mumpfield","Mike Washington Jr.",2],
- ["Oct 25","Jorge Fernandez","Bam Knight","",0]
+ ["Oct 21","AGz","Kirk Cousins","",0],["Oct 21","AGz","Broncos D/ST","Giants D/ST",0],["Oct 21","Rosen","Cowboys D/ST","Colts D/ST",0],["Oct 21","Ender","Deebo Samuel Sr.","Seahawks D/ST",0],["Oct 21","Schneider","Kyler Murray","Justin Herbert",0],["Oct 21","AGz","Christian Kirk","Tyler Allgeier",1],["Oct 21","Dean","Titans D/ST","Terry McLaurin",3],["Oct 21","Deeny","Tyler Shough","Keaton Mitchell",6],["Oct 21","Austin","Kyle Pitts Sr.","James Conner",8],["Oct 21","Lande","DeMario Douglas","Courtland Sutton",9],
+ ["Oct 22","Schneider","Bengals D/ST","Ravens D/ST",0],["Oct 22","Jorge","T.J. Hockenson","Chris Godwin Jr.",0],["Oct 22","Dean","Courtland Sutton","Oronde Gadsden",4],["Oct 22","Dean","Tyler Allgeier","Titans D/ST",5],
+ ["Oct 24","Schneider","Makai Lemon","Wan'Dale Robinson",0],["Oct 24","Schneider","Chris Godwin Jr.","Bengals D/ST",1],["Oct 24","Dean","Colby Parkinson","MarShawn Lloyd",1],["Oct 24","Rosen","Konata Mumpfield","Mike Washington Jr.",2],
+ ["Oct 25","Jorge","Bam Knight","",0]
 ];
 var TR7 = [
- ["Oct 22","Bryan Rosen",["Breece Hall","Hunter Henry"],"Matt Ender",["Colston Loveland"]],
- ["Oct 23","Edsall Hilty",["Chris Olave"],"Matt Ender",["Jaylen Warren"]]
+ ["Oct 22","Rosen",["Breece Hall","Hunter Henry"],"Ender",["Colston Loveland"]],
+ ["Oct 23","Deeny",["Chris Olave"],"Ender",["Jaylen Warren"]]
 ];
 var STORY7 = [
  {h:"Ender loses by 6.7 with a 24-point quarterback on his bench",
-  t:"Ender started Bryce Young (5.4) and left Caleb Williams (24.1) on the bench. That swing of 18.7 points would have won him the game. Luther Burden III (25.7) and Hunter Henry (14.1, from the Rosen trade) kept it close. Nico Collins scored 2.6 when he was projected for 17.2. The Warren trade did not help either: Ender sent Jaylen Warren to Edsall for Chris Olave, Warren scored 18.7 for Edsall, and Olave gave Ender 11.6. Ender lost by 6.7, so a swing of 7.1 points in that one trade would have flipped the game. Dean Mizrahi got 20.5 from Emanuel Wilson and 21.8 from Puka Nacua, and wins a game he probably should not have."},
- {h:"Mayland beats Lande behind big games from McBride and Flowers",
+  t:"Ender started Bryce Young (5.4) and left Caleb Williams (24.1) on the bench. That swing of 18.7 points would have won him the game. Luther Burden III (25.7) and Hunter Henry (14.1, from the Rosen trade) kept it close. Nico Collins scored 2.6 when he was projected for 17.2. The Warren trade did not help either: Ender sent Jaylen Warren to Deeny for Chris Olave, Warren scored 18.7 for Deeny, and Olave gave Ender 11.6. Ender lost by 6.7, so a swing of 7.1 points in that one trade would have flipped the game. Dean got 20.5 from Emanuel Wilson and 21.8 from Puka Nacua, and wins a game he probably should not have."},
+ {h:"Austin beats Lande behind big games from McBride and Flowers",
   t:"Trey McBride (29.1) and Zay Flowers (29.7) scored 58.8 points together, and Austin won by 15.7 even though Aaron Jones (3.6) and Sam LaPorta (2.8) did almost nothing. Kyle Pitts, an $8 pickup, scored 13.2 on the bench while LaPorta started. Lande had his own problems. Derrick Henry scored 5.9 on a 19.0 projection, and Joe Burrow scored 28.9 on his bench while Jordan Love started for 17.0. Jameson Williams (26.1) and Rhamondre Stevenson (22.5) were great, but his $9 pickup, DeMario Douglas, scored 5.3 on the bench."},
- {h:"Fernandez beats Hilty by 1.9, the closest game of the week",
-  t:"Bucky Irving (26.0), Tre Tucker (23.3) and Blake Corum (17.1) carried Jorge, and T.J. Hockenson, a free pickup on Thursday, gave him 13.5 at tight end. Justin Jefferson (8.4) and A.J. Brown (7.8) almost cost him the game. Edsall can say he won the trade: Jaylen Warren scored 18.7, while Chris Olave gave Ender 11.6. Javonte Williams (23.5) and Malik Nabers (20.1) were great, but Isaiah Likely scored 3.2 on a 14.6 projection. That 11.4-point miss was bigger than the margin, and Edsall gets to explain it to the group chat."},
+ {h:"Jorge beats Deeny by 1.9, the closest game of the week",
+  t:"Bucky Irving (26.0), Tre Tucker (23.3) and Blake Corum (17.1) carried Jorge, and T.J. Hockenson, a free pickup on Thursday, gave him 13.5 at tight end. Justin Jefferson (8.4) and A.J. Brown (7.8) almost cost him the game. Deeny can say he won the trade: Jaylen Warren scored 18.7, while Chris Olave gave Ender 11.6. Javonte Williams (23.5) and Malik Nabers (20.1) were great, but Isaiah Likely scored 3.2 on a 14.6 projection. That 11.4-point miss was bigger than the margin, and Deeny gets to explain it to the group chat."},
  {h:"Rosen scores the most points in the league this week",
-  t:"Bryan Rosen scored 172.7 and won by 41.6. Jaxon Smith-Njigba (33.3), Omar Cooper Jr. (24.5) and Colston Loveland (19.9, from the trade) did the damage, so that trade is looking good so far. Jordan Schneider got 21.1 from Cam Skattebo and still lost, with Makai Lemon (19.7) and Kyler Murray (13.9) on his bench. Brock Purdy scored 12.0 when he was projected for 21.1."},
- {h:"Keller's $112 pickup finally scores",
-  t:"Josh Jacobs, the $112 pickup, started at running back and scored 20.1. Tee Higgins (28.8), Drake Maye (29.4) and Quinshon Judkins (23.4) put up a 164.1-point lineup, and Kenneth Walker's 9.7 on a 19.7 projection hardly mattered. Andrew Goldsmith left Tony Pollard's 38.5 on his bench, the most points anyone left behind on one player this week, and lost by 44.6. Garrett Wilson (4.6) and Tyler Higbee (3.4) gave him almost nothing, though Kirk Cousins (20.4) was a good pickup."}
+  t:"Rosen scored 172.7 and won by 41.6. Jaxon Smith-Njigba (33.3), Omar Cooper Jr. (24.5) and Colston Loveland (19.9, from the trade) did the damage, so that trade is looking good so far. Schneider got 21.1 from Cam Skattebo and still lost, with Makai Lemon (19.7) and Kyler Murray (13.9) on his bench. Brock Purdy scored 12.0 when he was projected for 21.1."},
+ {h:"Kenny's $112 pickup finally scores",
+  t:"Josh Jacobs, the $112 pickup, started at running back and scored 20.1. Tee Higgins (28.8), Drake Maye (29.4) and Quinshon Judkins (23.4) put up a 164.1-point lineup, and Kenneth Walker's 9.7 on a 19.7 projection hardly mattered. AGz left Tony Pollard's 38.5 on his bench, the most points anyone left behind on one player this week, and lost by 44.6. Garrett Wilson (4.6) and Tyler Higbee (3.4) gave him almost nothing, though Kirk Cousins (20.4) was a good pickup."}
 ];
-var TXW={6:TX6,7:TX7}, TRW={7:TR7}, STORYW={6:STORY6,7:STORY7};
+var TX8 = [
+ ["Oct 28", "Dean", "KC Concepcion", "Colby Parkinson", 22],
+ ["Oct 28", "Deeny", "Caleb Douglas", "Tyler Shough", 8],
+ ["Oct 28", "AGz", "Brenton Strange", "Tyler Higbee", 2],
+ ["Oct 28", "Deeny", "Chig Okonkwo", "Emmett Johnson", 5],
+ ["Oct 28", "AGz", "Seth McGowan", "Kirk Cousins", 3],
+ ["Oct 30", "Schneider", "Wan'Dale Robinson", "Browns D/ST", 1]
+];
+var TX9 = [
+ ["Nov 4", "Deeny", "Tyler Allgeier", "Chig Okonkwo", 45],
+ ["Nov 4", "Dean", "Adonai Mitchell", "Courtland Sutton", 15],
+ ["Nov 4", "Austin", "Mike Washington Jr.", "Brian Robinson Jr.", 7],
+ ["Nov 4", "Jorge", "Emmett Johnson", "Samaje Perine", 6],
+ ["Nov 4", "Lande", "Mike Gesicki", "Pat Freiermuth", 5],
+ ["Nov 5", "Jorge", "Demarcus Robinson", "Devaughn Vele", 2],
+ ["Nov 8", "Jorge", "Deebo Samuel Sr.", "Terrance Ferguson", 8]
+];
+var TX10 = [
+ ["Nov 11", "Rosen", "Audric Estime", "Khalil Shakir", 28],
+ ["Nov 11", "Austin", "Kirk Cousins", "Mike Washington Jr.", 2],
+ ["Nov 11", "Austin", "Tank Dell", "Kyle Pitts Sr.", 20],
+ ["Nov 11", "Deeny", "Kaleb Johnson", "Malachi Fields", 4],
+ ["Nov 11", "Jorge", "Tyler Shough", "Devin Singletary", 3],
+ ["Nov 11", "Deeny", "Konata Mumpfield", "Juwan Johnson", 5],
+ ["Nov 12", "Dean", "Tutu Atwell", "Darren Waller", 2],
+ ["Nov 14", "Jorge", "Harold Fannin Jr.", "Lamar Jackson", 6]
+];
+var TX11 = [
+ ["Nov 18", "Austin", "Courtland Sutton", "Keenan Allen", 11],
+ ["Nov 18", "Rosen", "Emari Demercado", "", 18],
+ ["Nov 18", "Lande", "Xavier Hutchinson", "Germie Bernard", 7],
+ ["Nov 18", "Lande", "Mark Andrews", "Mike Gesicki", 7],
+ ["Nov 18", "Rosen", "Chig Okonkwo", "", 3],
+ ["Nov 18", "Kenny", "Bo Nix", "Darren Waller", 3],
+ ["Nov 18", "Jorge", "Ryan Flournoy", "Tre Tucker", 2],
+ ["Nov 18", "Austin", "Justice Hill", "TreVeyon Henderson", 2]
+];
+var TX12 = [
+ ["Nov 25", "Jorge", "Antonio Williams", "Seahawks D/ST", 5],
+ ["Nov 27", "Rosen", "Greg Dulcich", "", 0],
+ ["Nov 28", "Deeny", "Brian Thomas Jr.", "Kyle Pitts Sr.", 8],
+ ["Nov 28", "Austin", "Josh Cameron", "Devaughn Vele", 5],
+ ["Nov 28", "Jorge", "Deshaun Watson", "Samaje Perine", 1]
+];
+var TX13 = [
+ ["Dec 2", "Deeny", "Malachi Fields", "Brian Thomas Jr.", 5],
+ ["Dec 2", "Lande", "Dalton Schultz", "Mike Gesicki", 4],
+ ["Dec 2", "Kenny", "Baker Mayfield", "Tre Tucker", 0],
+ ["Dec 3", "Rosen", "Andrei Iosivas", "", 7],
+ ["Dec 3", "Deeny", "Sean Tucker", "Kenny Gainwell", 2],
+ ["Dec 3", "Jorge", "Cam Ward", "Kimani Vidal", 1],
+ ["Dec 4", "Austin", "Tyrone Tracy Jr.", "Tank Dell", 3],
+ ["Dec 4", "Ender", "Keenan Allen", "Denzel Boston", 0],
+ ["Dec 5", "Rosen", "Elic Ayomanor", "Greg Dulcich", 5],
+ ["Dec 5", "Austin", "Tank Dell", "Tyrone Tracy Jr.", 2],
+ ["Dec 5", "Rosen", "Joe Milton III", "", 2],
+ ["Dec 5", "Schneider", "Kirk Cousins", "Tyler Shough", 0]
+];
+var TR8 = [
+ ["Oct 28","Austin",["Bijan Robinson","Jayden Daniels"],"Ender",["Bryce Young","Breece Hall","James Cook III"]]
+];
+var STORY8 = [
+ {h:"Lande beats Ender by 36 and still leaves 20 points on his bench",
+  t:"Joe Burrow scored 43.5 and Ja'Marr Chase added 33.1, so Lande never had to worry. He still left Jordan Love (21.5) and DeMario Douglas (16.6) on the bench while DK Metcalf gave him 1.4. Ender's first week with Bijan Robinson and Jayden Daniels was rough: Bijan scored 7.6 on a 20.8 projection and Daniels got 15.0 on 23.5. Meanwhile James Cook III, one of the players Ender sent to Austin, scored 18.1."},
+ {h:"Dean wins easily, and his $22 pickup had nothing to do with it",
+  t:"Puka Nacua (25.0) and Matthew Golden (20.9) carried Dean. He paid $22 for KC Concepcion and got 6.7 at flex, and Matthew Stafford gave him 8.3 on a 17.6 projection, and he still won by 19.8. Deeny got 23.3 from Jaylen Warren and left Kenny Gainwell's 16.0 on the bench, but Javonte Williams scored 6.7 on a 20.9 projection and that was that."},
+ {h:"Schneider wins the ugly one, 95.6 to 90.3",
+  t:"Neither team had much to be proud of. Schneider got 1.8 from Drake London and nothing from Chris Godwin Jr., and still won because Austin got 0 from Zay Flowers (projected for 21.1) and 12.8 from CeeDee Lamb. Wan'Dale Robinson, a $1 pickup, gave Schneider 15.7 at flex, about three times the margin. Austin's new players did their part, with Cook at 18.1 and Bryce Young at 10.4, but it was not enough with a zero in the lineup."},
+ {h:"AGz wins with 61 points sitting on his bench",
+  t:"AGz won with Tony Pollard (30.7) and Michael Wilson (28.8) both on his bench. Bhayshul Tuten (31.9) and Josh Allen (26.6) carried the lineup while Jeremiyah Love scored 2.3 and Jonathan Taylor 6.7. Jorge had it worse: Lamar Jackson scored 0 for him while Patrick Mahomes scored 27.4 on his bench, and Jorge lost by 12.9. That one start-or-sit decision would have been enough to win the game."},
+ {h:"Kenny scores 203 and Rosen never has a chance",
+  t:"Kenny scored 203.7, the second-best score of the season so far, behind only Austin's 213.6 in week 4. Tee Higgins went off for 39.5, Brock Bowers added 28.2 and Braelon Allen 25.3. Rosen got 27.9 from D'Andre Swift and still lost by 70.6, and Harold Fannin Jr. scored 25.4 on his bench."}
+];
+var STORY9 = [
+ {h:"Deeny beats Ender by 0.8, and Ender has a lot to be mad about",
+  t:"Eight tenths of a point. Ender left Caleb Douglas (13.0) and Caleb Williams (12.8) on the bench, got 13.4 from Jahmyr Gibbs on a 27.6 projection, and lost anyway. His trade did show up, with Bijan Robinson scoring 28.7, but it was not quite enough. Deeny got 32.1 from Christian Watson and 24.4 from Javonte Williams, though he also spent $45 on Tyler Allgeier, who scored 6.6, so he is not exactly celebrating that move."},
+ {h:"Lande wins, and Jordan Love scores 38 on his bench",
+  t:"Ja'Marr Chase (33.5) and Joe Burrow (29.5) did the work for Lande, and the funniest part was Jordan Love scoring 38.2 on his bench while Burrow was already having a fine day. Lande also got 5.0 from Jameson Williams and 5.6 from Derrick Henry and still won by 21.2. His $5 pickup, Mike Gesicki, scored 3.1 at tight end. Schneider got 25.3 from Brock Purdy and 22.7 from Christian McCaffrey, but Tucker Kraft scored 1.9."},
+ {h:"Dean leaves a 37-point quarterback on the bench and wins by 38",
+  t:"Dean won by 38 and still left 54.7 points on his bench. C.J. Stroud scored 37.4 there while Matthew Stafford started and scored 11.2, and KC Concepcion, last week's $22 pickup, scored 18.8 sitting down. Puka Nacua (37.0) and Matthew Golden (34.4) did the real work, and Adonai Mitchell, a $15 pickup, scored 0. AGz got 9.4 from Jonathan Taylor and 7.4 from Ollie Gordon II, and that was the game."},
+ {h:"Kenny wins, and Jacobs scores 0.5",
+  t:"Kenneth Walker III scored 38.3 and Brock Bowers added 24.3, so Kenny won by 23 even though Josh Jacobs, the $112 pickup, scored 0.5. Austin got 35.5 from CeeDee Lamb but started Jared Goff (5.3) while Bryce Young, one of the quarterbacks he got in the trade, scored 20.3 on his bench. Austin did not lose the game on that, but it was a 15-point mistake."},
+ {h:"Jorge wins with 108.9 points, because Rosen was worse",
+  t:"Bucky Irving scored 28.5 for Jorge, who won with just 108.9 because Rosen scored less. Rosen got 3.1 from D'Andre Swift and 12.1 from Jaxon Smith-Njigba and left 25.9 points on his bench, including 15.8 from Denzel Boston. Jorge picked up Emmett Johnson for $6 and he scored 9.4 on the bench, which looks a lot smarter by next week."}
+];
+var STORY10 = [
+ {h:"Schneider edges Ender, 165.9 to 162.4, and Ender will think about this one for a while",
+  t:"Christian McCaffrey scored 48.3 and Brock Purdy added 33.7, and Schneider needed all of it. Ender got 46.2 from Jahmyr Gibbs and still lost by 3.5, which is a real kick in the teeth. He started Chris Olave (6.0), the player he got for Jaylen Warren, and Rachaad White (6.2), and left Antonio Williams's 12.2 on the bench, which was more than the whole margin. Schneider's own flex, Wan'Dale Robinson, got 4.0 on a 10.5 projection, so he was lucky too."},
+ {h:"AGz edges Deeny by 2.6, and Deeny benched 19.5 points",
+  t:"A 2.6-point game, and Deeny will not enjoy thinking about it. Omarion Hampton scored 19.5 on his bench, and George Pickens scored 45.5 at flex, which was great, but Christian Watson (6.7) and Malik Nabers (7.4) did not help. AGz got 25.8 from Amon-Ra St. Brown, 23.9 from Tony Pollard and 22.3 from Josh Allen, and picked up his second win in three weeks after a long cold stretch."},
+ {h:"Kenny scores 84.7, his worst week, and Lande rolls",
+  t:"Kenny scored 84.7, the lowest of his season, and Drake Maye (3.0 on a 22.8 projection) and Brock Bowers (3.8) were a big part of it. Kenny's bench was no help either: Kenneth Walker III, David Montgomery and Josh Jacobs all scored nothing. Lande got 38.1 from Ja'Marr Chase and 37.2 from Joe Burrow, and Jordan Love scored 10.8 on his bench, as usual."},
+ {h:"Rosen's three stars win it, and his $28 pickup scores 2.1",
+  t:"Dak Prescott scored 36.4, Jaxon Smith-Njigba 33.1 and Parker Washington 30.2, so Rosen had plenty of room for his $28 pickup, Audric Estime, to score 2.1. That is a lot of FAAB for 2.1 points. Dean got 28.3 from Chase Brown and 22.9 from Blake Corum, but Jalen Coker scored 0.3, and C.J. Stroud had 20.4 on the bench."},
+ {h:"Jorge scores 203.5 and Austin never shows up",
+  t:"Patrick Mahomes (37.4), Emmett Johnson (37.1) and Chuba Hubbard (34.2) combined for 108.7 points, the biggest week of Jorge's season. Johnson was the $6 pickup from week 9, so that one worked. Austin got 23.7 from James Cook III and 22.4 from Jared Goff, but Sam LaPorta scored 2.6 and Trey McBride 8.7, and he left 15.9 on the bench."}
+];
+var STORY11 = [
+ {h:"Ender wins by 41 with a quiet 127.5",
+  t:"Ender won comfortably without doing anything special. Jahmyr Gibbs scored 27.8, Chris Olave 21.2 and Jayden Daniels 17.1, and even Luther Burden III's 3.3 on a 15.6 projection did not hurt. AGz scored 86.6, the lowest of his season, with Josh Allen at 14.2 on a 24.0 projection and Jonathan Taylor at 6.7."},
+ {h:"Kenny bounces back with 148",
+  t:"Kenny got back on track after his 84.7 two weeks ago. Jonah Coleman scored 36.9, Travis Kelce 25.4 and David Montgomery 17.4, which more than covered Jordyn Tyson's 2.0 and Bo Nix's 11.5 on a 21.4 projection. Nix was a $3 pickup, so he is still a bargain. Schneider got 22.2 from Brock Purdy and 19.1 from Tetairoa McMillan, but Cam Skattebo and Emeka Egbuka scored 5.8 and 3.8 as starters."},
+ {h:"Rosen scores the most in the league and Prescott scores 37.9",
+  t:"Dak Prescott scored 37.9, Ashton Jeanty 27.9 and DJ Moore 23.1, and Rosen's 168.3 was the best score of the week. He spent $18 on Emari Demercado, who stayed on the bench and scored 4.9. Deeny got 25.8 from George Pickens and 24.1 from Javonte Williams, but Jaylen Warren (4.9) and Isaiah Likely (4.5) were no help."},
+ {h:"Jorge wins by 40 and still benches Mike Evans' 25",
+  t:"Jorge won by 40.5 with Chuba Hubbard (28.0), Patrick Mahomes (27.0) and Emmett Johnson (26.3) leading the way, and still left Mike Evans (24.9) on the bench. Lande got 8.1 from Ja'Marr Chase, who was projected for 26.3, and 1.2 from DK Metcalf, a long way down from his big week against Kenny. His two $7 pickups, Mark Andrews (3.4) and Xavier Hutchinson (3.3), did not do much either."},
+ {h:"Austin wins, and his $11 pickup scores 0",
+  t:"CeeDee Lamb (32.2) and Breece Hall (19.0) led Austin to 136.5. It could have been better: Jared Goff scored 20.4 on the bench while Bryce Young started and scored 16.0, and Justice Hill, a $2 pickup, scored 17.6 on the bench too. The $11 he spent on Courtland Sutton bought a 0 at flex, and he dropped Keenan Allen to get him. Dean got 18.4 from George Kittle and 20.5 from C.J. Stroud and not much else."}
+];
+var STORY12 = [
+ {h:"Ender scores 186 and Kenny scores 68, the biggest blowout of the year",
+  t:"The 118.5-point margin is the biggest of the season. Jahmyr Gibbs scored 52.2, Bijan Robinson 28.3 and Carnell Tate 24.1, and Ender still left Caleb Williams (27.3) on the bench. Kenny scored 67.8, the lowest score in the league this year, and Bo Nix, the $3 pickup, scored 1.5 at quarterback. Kenny's best bench player, Marvin Harrison Jr., scored 16.3, which tells you the starters were the problem."},
+ {h:"AGz wins, and Rosen would have won with a better lineup",
+  t:"Jonathan Taylor scored 34.9 on a 14.6 projection, Amon-Ra St. Brown added 23.6 and Chris Rodriguez Jr. 21.8, and AGz won by 34.4 even though Kirk Cousins only gave him 9.2 at quarterback. Rosen scored 126.8 and left 38.6 points on his bench, including Greg Dulcich (17.8) and Kyle Monangai (15.9), while Colston Loveland scored negative 0.5 at tight end. That is more than the margin, so Rosen lost a game he did not have to."},
+ {h:"Jorge edges Schneider by 5.9 in a 46-point versus 47-point showdown",
+  t:"Chuba Hubbard scored 46.0 for Jorge, and DeVonta Smith scored 47.0 for Schneider, so that part was a wash. The difference was the rest of the lineup. Jorge got 31.7 from Bucky Irving, while Schneider got 0.7 from Saquon Barkley and left Jordan Mason's 13.5 on the bench, more than twice the margin. Jorge left Deshaun Watson (17.4) and Deebo Samuel Sr. (16.9) on his own bench and won anyway, so neither team should feel great about their lineup."},
+ {h:"Austin benches Bryce Young's 22 again, and still wins",
+  t:"Zay Flowers (24.0), CeeDee Lamb (22.4) and James Cook III (21.5) did the damage for Austin, who won by 17.2. He still left 24.4 points on the bench, including Bryce Young's 22.2 and Justice Hill's 14.5, and he started Breece Hall for 2.3. That is the second time in four weeks Young has scored 20 or more on Austin's bench. Deeny got 35.3 from Javonte Williams and 21.9 from Omarion Hampton, but spent $8 on Brian Thomas Jr., who scored 1.7 at flex."},
+ {h:"Lande wins on a 44-point Rhamondre Stevenson game",
+  t:"Rhamondre Stevenson scored 44.0 on a 13.4 projection and Rome Odunze added 26.7, which saved Lande from Ja'Marr Chase's 2.5 on a 24.5 projection. Lande left 16.2 on the bench again, including Jacory Croskey-Merritt (15.7). Dean got 30.5 from Blake Corum and 30.2 from Jalen Coker and lost by 8.8, after Chase Brown (4.0) and Matthew Golden (4.9) both disappeared. He also left 13.8 points on his own bench, more than the margin."}
+];
+var STORY13 = [
+ {h:"Ender wins by 40 with a free Keenan Allen pickup",
+  t:"Carnell Tate scored 32.7 and Keenan Allen, picked up for free on Friday, scored 22.9 at flex, so Ender won by 40 with just 124 points. Allen had been cut by Austin in week 11 and by Kenny a week later. Ender started Jayden Daniels (0.4) over Caleb Williams (21.2) and left 39.5 points on his bench, so it could have been a lot more lopsided. Rosen got 5.2 from Jaxon Smith-Njigba on a 25.8 projection and 3.5 from D'Andre Swift, and had the lowest score in the league."},
+ {h:"Jefferson scores 44.9 and Jorge moves to 8-5",
+  t:"Justin Jefferson scored 44.9 on a 19.0 projection and Jorge moved to 8-5. His free pickup, Cam Ward, scored 26.1 on his bench, and he left 15.9 points there overall. Kenny got 19.4 from Baker Mayfield, a free add, but Travis Kelce scored 6.4 on an 11.4 projection and Bo Nix, who he cut a few weeks ago, scored 22.4 on his own bench."},
+ {h:"Austin wins the ugly one and benches Bryce Young again",
+  t:"Neither team scored much. Austin got 20.9 from CeeDee Lamb and 16.8 from Aaron Jones Sr. and won by 11.4, even though Bryce Young scored 20.2 on the bench while Jared Goff started and scored 15.3. That is three times in five weeks Young has scored 20 or more on Austin's bench, so it is a pattern at this point. AGz got 28.5 from Zach Charbonnet and 21.7 from Josh Allen, but Chris Rodriguez Jr. (3.2) and Ollie Gordon II (5.6) cost him the game."},
+ {h:"Schneider scores the most in the league with 175",
+  t:"Brock Purdy scored 31.3, Saquon Barkley 25.8 and Christian McCaffrey 24.8, and Schneider's 175.0 was the best score of the week. He also left Kirk Cousins (23.7) and Khalil Shakir (20.0) on the bench. Dean got 27.6 from Matthew Golden and 17.4 from KC Concepcion but only 6.3 from Sam Darnold, whom he picked up for free instead of using C.J. Stroud, who scored 11.8 on his bench."},
+ {h:"Lande wins again, with 30 points on the bench",
+  t:"Rome Odunze scored 31.9 and Ja'Marr Chase 31.2, and Lande won by 14.0 even though Jordan Love scored 25.8 on his bench while Joe Burrow scored 12.2. That swap alone was worth 13.5 points, and Lande has now left 12 or more points on the bench in 11 of 13 weeks. Deeny got 23.8 from Tyler Allgeier, the $45 pickup from week 9, which is a slow payoff. Malik Nabers (4.7) and George Pickens (5.3) were big misses."}
+];
+var TXW={6:TX6,7:TX7,8:TX8,9:TX9,10:TX10,11:TX11,12:TX12,13:TX13}, TRW={7:TR7,8:TR8}, STORYW={6:STORY6,7:STORY7,8:STORY8,9:STORY9,10:STORY10,11:STORY11,12:STORY12,13:STORY13};
 function optimal(players){
   var ok=players.filter(function(x){return x[0]!=='IR'&&x[3]!==null;}).slice().sort(function(a,b){return b[3]-a[3];});
   var used=[], total=0;
@@ -504,71 +684,137 @@ function optimal(players){
   return total;
 }
 var RAW = `#1
-Jordan Schneider~96.64~R|Saquon Barkley|R|9|18.3|O;R|Christian McCaffrey|R|13.8|18.9|;W|Emeka Egbuka|W|11.3|14.5|;W|Tetairoa McMillan|W|10.5|15.3|;F|Drake London|W|5.5|14.2|;F|DeVonta Smith|W|8.3|15.3|;F|Cam Skattebo|R|14.1|14.1|;B|Kyler Murray|Q|-0.38|16.8|;T|Tucker Kraft|T|9.5|9.1|;D|Eagles D/ST|D|3|6.3|;B|Brock Purdy|Q|21.1|16|;B|Makai Lemon|W|2.5|8.6|;B|De'Zhaun Stribling|W|0|9.8|R;B|Deebo Samuel Sr.|W|18|9|O;Q|Baker Mayfield|Q|11.64|16.8|O
-Matt Ender~159.5~R|Jahmyr Gibbs|R|35.6|23.3|;R|James Cook III|R|9.9|16.4|;W|Nico Collins|W|21.2|16.1|;B|Bo Nix|Q|5.44|16.6|;F|Xavier Worthy|W|4.8|9.7|;W|Luther Burden III|W|9.5|12.3|;F|Alec Pierce|W|10.1|9.9|R;Q|Trevor Lawrence|Q|26.1|17.3|;F|Jaylen Warren|R|10.3|12.9|;D|Jaguars D/ST|D|12|7.9|;T|Dalton Kincaid|T|20|8.8|;B|Rachaad White|R|4.7|8.9|;B|Tyler Allgeier|R|9|7.6|;B|Chris Bell|W|3.5|7.4|
-Edsall Hilty~160.36~W|George Pickens|W|5.8|15.2|;F|Christian Watson|W|34.7|11.1|;W|Malik Nabers|W|12.9|13|;R|Omarion Hampton|R|8.3|18.1|;F|Chris Olave|W|30.2|15.3|;Q|Justin Herbert|Q|13.26|19.5|;T|Isaiah Likely|T|27.8|9.6|;F|Jaylen Waddle|W|1.2|12.5|;R|Javonte Williams|R|24.2|15.8|;B|Caleb Williams|Q|37.26|16.8|;D|Rams D/ST|D|2|6.7|;B|Kenny Gainwell|R|2.8|12.2|;B|Chris Rodriguez Jr.|R|2.3|5.9|;B|Woody Marks|R|5|8.4|;B|Ray Davis|R|0.3|5.1|
-Andrew Goldsmith~148.26~W|Amon-Ra St. Brown|W|28.7|19.5|;R|Jonathan Taylor|R|25.1|18.4|;Q|Josh Allen|Q|37.66|19.8|;T|Kyle Pitts Sr.|T|0|10|;R|Bhayshul Tuten|R|9.8|12.3|;W|Garrett Wilson|W|13.9|15.2|;B|Jeremiyah Love|R|13|14.1|O;B|Khalil Shakir|W|9|9.6|;B|Tony Pollard|R|4.4|11.9|;F|Wan'Dale Robinson|W|8.8|10.6|;F|MarShawn Lloyd|R|3.7|13.1|;F|Michael Wilson|W|10.6|10.7|;B|KC Concepcion|W|7.8|9.2|;B|Jake Ferguson|T|2.6|9.9|;D|Lions D/ST|D|10|7.3|
-Jordan Lande~105.96~R|Derrick Henry|R|37.3|17.1|;R|Kyren Williams|R|15.5|14|;W|Ja'Marr Chase|W|3.2|20.7|;W|Rome Odunze|W|7.2|12.7|;T|Colston Loveland|T|0|12.3|;F|Courtland Sutton|W|3.1|11.9|;Q|Joe Burrow|Q|14.16|18.7|;F|DK Metcalf|W|8|12.5|;F|Rhamondre Stevenson|R|14.5|14.3|;B|Jameson Williams|W|8.5|12.4|;D|Broncos D/ST|D|3|6.3|;B|Rico Dowdle|R|4.1|12.9|;B|Jacory Croskey-Merritt|R|12.6|8.5|R;B|Jakobi Meyers|W|12.2|10.6|;B|Mark Andrews|T|8.9|10.2|
-Kenny Keller~124.72~Q|Drake Maye|Q|9.82|16.8|;W|Davante Adams|W|5.6|14.2|O;F|Kenneth Walker III|R|36.1|15.1|;F|Rashee Rice|W|9.9|14.7|O;W|Tee Higgins|W|8.9|13.2|;R|Quinshon Judkins|R|7|13.6|O;R|David Montgomery|R|28.9|13|O;B|Jonathon Brooks|R|7.2|10.9|R;F|Marvin Harrison Jr.|W|4.3|11.8|;B|Travis Kelce|T|10.1|9.9|;D|Patriots D/ST|D|5|5.6|;B|Jerry Jeudy|W|4.6|8.3|;B|Jonah Coleman|R|0|4.2|R;T|Michael Mayer|T|9.2|9.4|
-Dean Mizrahi~146.06~R|Chase Brown|R|18.8|16.4|;W|Puka Nacua|W|12.4|21.9|;Q|Lamar Jackson|Q|26.96|19.7|O;W|Terry McLaurin|W|3.4|12.6|D;R|Travis Etienne Jr.|R|14.8|15.5|R;F|Josh Downs|W|5.7|9.2|;F|Jadarian Price|R|7.8|14.5|R;B|George Kittle|T|3.2|8.5|;B|Matthew Stafford|Q|4.1|18.1|;F|Matthew Golden|W|15.5|11.2|;B|Quentin Johnston|W|3.7|10.5|;T|Dallas Goedert|T|23.7|11.1|;B|Jordan Addison|W|0|10.1|Q;B|Jayden Reed|W|5|10.2|R;D|Steelers D/ST|D|17|7|
-Bryan Rosen~200.1~R|Breece Hall|R|21.8|17|O;R|Ashton Jeanty|R|34.7|18.5|;W|Jaxon Smith-Njigba|W|28.2|19.8|;W|Ladd McConkey|W|19.2|14.1|Q;F|DJ Moore|W|23|11.8|O;D|Chargers D/ST|D|1|7.3|;Q|Dak Prescott|Q|14.4|17.3|;F|D'Andre Swift|R|34.4|12.6|;B|Carnell Tate|W|7.8|12.3|;F|Parker Washington|W|19.3|11.6|;T|Harold Fannin Jr.|T|4.1|11.3|;B|J.K. Dobbins|R|3.6|9.8|;B|Mike Washington Jr.|R|4.1|7.6|;B|Kyle Monangai|R|22.4|10.5|O;B|RJ Harvey|R|8.1|8.5|
-Austin Mayland~164.46~R|Bijan Robinson|R|31.3|19.5|;T|Trey McBride|T|24.5|14.7|;W|CeeDee Lamb|W|15.4|17.9|;W|Zay Flowers|W|28|14.7|;Q|Jayden Daniels|Q|17.66|17.3|;F|Michael Pittman Jr.|W|8.8|12.5|R;F|Sam LaPorta|T|9.8|11.1|;D|Seahawks D/ST|D|12|7.5|;F|Brian Thomas Jr.|W|7|10.3|;R|Aaron Jones Sr.|R|10|10.6|;B|Romeo Doubs|W|0|8.3|R;B|Tyjae Spears|R|4.4|9.5|;B|Jordan Love|Q|21.48|15.3|;B|Tank Bigsby|R|0.3|4.5|R
-Jorge Fernandez~150.62~W|A.J. Brown|W|5.6|14.7|Q;R|De'Von Achane|R|10.6|18.9|R;W|Justin Jefferson|W|31.2|17.7|;Q|Jalen Hurts|Q|24.72|21.5|R;D|Texans D/ST|D|-1|6.4|;F|Chris Godwin Jr.|W|8.3|10.4|;R|Bucky Irving|R|20.3|13.9|;T|Tyler Warren|T|10.3|12.4|O;B|Stefon Diggs|W|15.5|9.8|;F|Mike Evans|W|16.9|10.9|Q;F|Chuba Hubbard|R|23.7|12.5|;B|Blake Corum|R|5.4|9.6|;B|Jalen Coker|W|35.8|9.3|;B|Jordan Mason|R|11.9|9.9|R;B|Patrick Mahomes|Q|21.66|15.9|
+Schneider~96.64~R|Saquon Barkley|R|9|18.3|O;R|Christian McCaffrey|R|13.8|18.9|;W|Emeka Egbuka|W|11.3|14.5|;W|Tetairoa McMillan|W|10.5|15.3|;F|Drake London|W|5.5|14.2|;F|DeVonta Smith|W|8.3|15.3|;F|Cam Skattebo|R|14.1|14.1|;B|Kyler Murray|Q|-0.38|16.8|;T|Tucker Kraft|T|9.5|9.1|;D|Eagles D/ST|D|3|6.3|;B|Brock Purdy|Q|21.1|16|;B|Makai Lemon|W|2.5|8.6|;B|De'Zhaun Stribling|W|0|9.8|R;B|Deebo Samuel Sr.|W|18|9|O;Q|Baker Mayfield|Q|11.64|16.8|O
+Ender~159.5~R|Jahmyr Gibbs|R|35.6|23.3|;R|James Cook III|R|9.9|16.4|;W|Nico Collins|W|21.2|16.1|;B|Bo Nix|Q|5.44|16.6|;F|Xavier Worthy|W|4.8|9.7|;W|Luther Burden III|W|9.5|12.3|;F|Alec Pierce|W|10.1|9.9|R;Q|Trevor Lawrence|Q|26.1|17.3|;F|Jaylen Warren|R|10.3|12.9|;D|Jaguars D/ST|D|12|7.9|;T|Dalton Kincaid|T|20|8.8|;B|Rachaad White|R|4.7|8.9|;B|Tyler Allgeier|R|9|7.6|;B|Chris Bell|W|3.5|7.4|
+Deeny~160.36~W|George Pickens|W|5.8|15.2|;F|Christian Watson|W|34.7|11.1|;W|Malik Nabers|W|12.9|13|;R|Omarion Hampton|R|8.3|18.1|;F|Chris Olave|W|30.2|15.3|;Q|Justin Herbert|Q|13.26|19.5|;T|Isaiah Likely|T|27.8|9.6|;F|Jaylen Waddle|W|1.2|12.5|;R|Javonte Williams|R|24.2|15.8|;B|Caleb Williams|Q|37.26|16.8|;D|Rams D/ST|D|2|6.7|;B|Kenny Gainwell|R|2.8|12.2|;B|Chris Rodriguez Jr.|R|2.3|5.9|;B|Woody Marks|R|5|8.4|;B|Ray Davis|R|0.3|5.1|
+AGz~148.26~W|Amon-Ra St. Brown|W|28.7|19.5|;R|Jonathan Taylor|R|25.1|18.4|;Q|Josh Allen|Q|37.66|19.8|;T|Kyle Pitts Sr.|T|0|10|;R|Bhayshul Tuten|R|9.8|12.3|;W|Garrett Wilson|W|13.9|15.2|;B|Jeremiyah Love|R|13|14.1|O;B|Khalil Shakir|W|9|9.6|;B|Tony Pollard|R|4.4|11.9|;F|Wan'Dale Robinson|W|8.8|10.6|;F|MarShawn Lloyd|R|3.7|13.1|;F|Michael Wilson|W|10.6|10.7|;B|KC Concepcion|W|7.8|9.2|;B|Jake Ferguson|T|2.6|9.9|;D|Lions D/ST|D|10|7.3|
+Lande~105.96~R|Derrick Henry|R|37.3|17.1|;R|Kyren Williams|R|15.5|14|;W|Ja'Marr Chase|W|3.2|20.7|;W|Rome Odunze|W|7.2|12.7|;T|Colston Loveland|T|0|12.3|;F|Courtland Sutton|W|3.1|11.9|;Q|Joe Burrow|Q|14.16|18.7|;F|DK Metcalf|W|8|12.5|;F|Rhamondre Stevenson|R|14.5|14.3|;B|Jameson Williams|W|8.5|12.4|;D|Broncos D/ST|D|3|6.3|;B|Rico Dowdle|R|4.1|12.9|;B|Jacory Croskey-Merritt|R|12.6|8.5|R;B|Jakobi Meyers|W|12.2|10.6|;B|Mark Andrews|T|8.9|10.2|
+Kenny~124.72~Q|Drake Maye|Q|9.82|16.8|;W|Davante Adams|W|5.6|14.2|O;F|Kenneth Walker III|R|36.1|15.1|;F|Rashee Rice|W|9.9|14.7|O;W|Tee Higgins|W|8.9|13.2|;R|Quinshon Judkins|R|7|13.6|O;R|David Montgomery|R|28.9|13|O;B|Jonathon Brooks|R|7.2|10.9|R;F|Marvin Harrison Jr.|W|4.3|11.8|;B|Travis Kelce|T|10.1|9.9|;D|Patriots D/ST|D|5|5.6|;B|Jerry Jeudy|W|4.6|8.3|;B|Jonah Coleman|R|0|4.2|R;T|Michael Mayer|T|9.2|9.4|
+Dean~146.06~R|Chase Brown|R|18.8|16.4|;W|Puka Nacua|W|12.4|21.9|;Q|Lamar Jackson|Q|26.96|19.7|O;W|Terry McLaurin|W|3.4|12.6|D;R|Travis Etienne Jr.|R|14.8|15.5|R;F|Josh Downs|W|5.7|9.2|;F|Jadarian Price|R|7.8|14.5|R;B|George Kittle|T|3.2|8.5|;B|Matthew Stafford|Q|4.1|18.1|;F|Matthew Golden|W|15.5|11.2|;B|Quentin Johnston|W|3.7|10.5|;T|Dallas Goedert|T|23.7|11.1|;B|Jordan Addison|W|0|10.1|Q;B|Jayden Reed|W|5|10.2|R;D|Steelers D/ST|D|17|7|
+Rosen~200.1~R|Breece Hall|R|21.8|17|O;R|Ashton Jeanty|R|34.7|18.5|;W|Jaxon Smith-Njigba|W|28.2|19.8|;W|Ladd McConkey|W|19.2|14.1|Q;F|DJ Moore|W|23|11.8|O;D|Chargers D/ST|D|1|7.3|;Q|Dak Prescott|Q|14.4|17.3|;F|D'Andre Swift|R|34.4|12.6|;B|Carnell Tate|W|7.8|12.3|;F|Parker Washington|W|19.3|11.6|;T|Harold Fannin Jr.|T|4.1|11.3|;B|J.K. Dobbins|R|3.6|9.8|;B|Mike Washington Jr.|R|4.1|7.6|;B|Kyle Monangai|R|22.4|10.5|O;B|RJ Harvey|R|8.1|8.5|
+Austin~164.46~R|Bijan Robinson|R|31.3|19.5|;T|Trey McBride|T|24.5|14.7|;W|CeeDee Lamb|W|15.4|17.9|;W|Zay Flowers|W|28|14.7|;Q|Jayden Daniels|Q|17.66|17.3|;F|Michael Pittman Jr.|W|8.8|12.5|R;F|Sam LaPorta|T|9.8|11.1|;D|Seahawks D/ST|D|12|7.5|;F|Brian Thomas Jr.|W|7|10.3|;R|Aaron Jones Sr.|R|10|10.6|;B|Romeo Doubs|W|0|8.3|R;B|Tyjae Spears|R|4.4|9.5|;B|Jordan Love|Q|21.48|15.3|;B|Tank Bigsby|R|0.3|4.5|R
+Jorge~150.62~W|A.J. Brown|W|5.6|14.7|Q;R|De'Von Achane|R|10.6|18.9|R;W|Justin Jefferson|W|31.2|17.7|;Q|Jalen Hurts|Q|24.72|21.5|R;D|Texans D/ST|D|-1|6.4|;F|Chris Godwin Jr.|W|8.3|10.4|;R|Bucky Irving|R|20.3|13.9|;T|Tyler Warren|T|10.3|12.4|O;B|Stefon Diggs|W|15.5|9.8|;F|Mike Evans|W|16.9|10.9|Q;F|Chuba Hubbard|R|23.7|12.5|;B|Blake Corum|R|5.4|9.6|;B|Jalen Coker|W|35.8|9.3|;B|Jordan Mason|R|11.9|9.9|R;B|Patrick Mahomes|Q|21.66|15.9|
 #2
-Matt Ender~114.76~R|Jahmyr Gibbs|R|23.3|25.1|;R|James Cook III|R|22.9|19.3|;B|Bo Nix|Q|14.12|19.1|;F|Xavier Worthy|W|13.5|11.2|;W|Luther Burden III|W|6.2|12.7|;W|Alec Pierce|W|2.1|11.3|R;Q|Trevor Lawrence|Q|6.16|16.4|;F|Jaylen Warren|R|9.7|11.7|;T|Dalton Kincaid|T|22.5|10.6|;B|Rachaad White|R|14.3|7.6|;B|Tyler Allgeier|R|3.9|7.2|;D|49ers D/ST|D|7|7.1|;F|Jayden Reed|W|1.4|10.1|R
-Andrew Goldsmith~186.22~W|Amon-Ra St. Brown|W|37.2|21.2|;R|Jonathan Taylor|R|29.2|19.1|;Q|Josh Allen|Q|40.82|23.3|;B|Kyle Pitts Sr.|T|2.5|10.6|;F|Bhayshul Tuten|R|14.2|10.3|;W|Garrett Wilson|W|16.7|16.4|;R|Jeremiyah Love|R|7.5|13.1|O;F|Khalil Shakir|W|6.8|10.5|;B|Tony Pollard|R|7.5|11.5|;B|Wan'Dale Robinson|W|1.9|9.6|;B|MarShawn Lloyd|R|8.6|11.5|;F|Michael Wilson|W|3.8|10.1|;D|Buccaneers D/ST|D|2|7.9|;T|Dalton Schultz|T|28|9|;B|Caleb Douglas|W|3.9|9.6|Q
-Kenny Keller~161.42~Q|Drake Maye|Q|8.02|18.8|;W|Davante Adams|W|41.5|16|O;R|Kenneth Walker III|R|25.8|18.5|;W|Rashee Rice|W|12.3|15.4|O;F|Tee Higgins|W|14.5|12.6|;F|Quinshon Judkins|R|9.8|12.4|O;R|David Montgomery|R|4.4|14.6|O;B|Jonathon Brooks|R|2.1|8.8|R;F|Marvin Harrison Jr.|W|0|9.5|;T|Travis Kelce|T|27.1|10.7|;D|Patriots D/ST|D|18|6.7|;B|Jerry Jeudy|W|0|7.2|;B|Jonah Coleman|R|14.8|6.3|R;B|Pat Bryant|W|1.6|7.3|R
-Jordan Schneider~135.08~R|Saquon Barkley|R|3|18.4|O;R|Christian McCaffrey|R|22.6|22.1|;W|Emeka Egbuka|W|10.3|14.3|;W|Tetairoa McMillan|W|17.1|14.1|;F|Drake London|W|8.9|13.1|;F|DeVonta Smith|W|29.7|14.4|;F|Cam Skattebo|R|9.5|13.3|;T|Tucker Kraft|T|3.5|10.8|;D|Eagles D/ST|D|2|6.9|;Q|Brock Purdy|Q|28.48|21.3|;B|Makai Lemon|W|1.9|9.1|;B|Deebo Samuel Sr.|W|6.5|12.2|O;B|Jaxson Dart|Q|0.8|18.7|R;B|Kaelon Black|R|2.5|8.5|;B|Chiefs D/ST|D|1|7.2|
-Bryan Rosen~149.26~R|Breece Hall|R|14.2|16.3|O;R|Ashton Jeanty|R|10.3|18.8|;W|Jaxon Smith-Njigba|W|44.5|19.2|;F|Ladd McConkey|W|6.5|14.9|Q;W|DJ Moore|W|-0.1|12.9|O;D|Chargers D/ST|D|4|6.9|;Q|Dak Prescott|Q|29.76|20.7|;F|D'Andre Swift|R|12.9|13.9|;B|Carnell Tate|W|5.7|11.7|;F|Parker Washington|W|16.8|12.5|;T|Harold Fannin Jr.|T|10.4|10.2|;B|J.K. Dobbins|R|3.6|13|;B|Mike Washington Jr.|R|0.7|3.9|;B|Kyle Monangai|R|7.8|10|O
-Edsall Hilty~121.12~W|George Pickens|W|10|15.2|;F|Christian Watson|W|14.1|12.8|;W|Malik Nabers|W|1.1|15.4|;R|Omarion Hampton|R|17.5|16.3|;F|Chris Olave|W|22.6|16.5|;B|Justin Herbert|Q|7.88|20.1|;T|Isaiah Likely|T|8.3|11.1|;F|Jaylen Waddle|W|23.8|12.5|;R|Javonte Williams|R|8|17.3|;Q|Caleb Williams|Q|7.72|20|;D|Rams D/ST|D|8|6.4|;B|Kenny Gainwell|R|4.5|9.7|;B|Woody Marks|R|8.5|7.8|;B|Ray Davis|R|0|3.3|;B|Keaton Mitchell|R|4.9|8.1|
-Jorge Fernandez~118.16~R|De'Von Achane|R|12.3|17.7|R;W|Justin Jefferson|W|8.5|19.1|;Q|Jalen Hurts|Q|16.16|20.5|R;D|Texans D/ST|D|5|6.6|;B|Chris Godwin Jr.|W|8.8|10.2|;R|Bucky Irving|R|13|15|;T|Tyler Warren|T|14.4|11.6|O;B|Stefon Diggs|W|21.7|10.5|;F|Mike Evans|W|8.4|13.3|Q;F|Chuba Hubbard|R|14.4|14.9|;B|Blake Corum|R|10.2|10|;W|Jalen Coker|W|14.6|12.2|;B|Patrick Mahomes|Q|30.98|18.7|;F|Devaughn Vele|W|11.4|9.6|;B|Emmett Johnson|R|5.5|6.5|
-Jordan Lande~106.08~R|Derrick Henry|R|17.7|18.5|;R|Kyren Williams|R|15.7|14.8|;W|Ja'Marr Chase|W|26.5|19.8|;W|Rome Odunze|W|7.3|12|;T|Colston Loveland|T|1.3|11.6|;F|Courtland Sutton|W|5.5|12.2|;Q|Joe Burrow|Q|16.18|17|;B|DK Metcalf|W|6.7|12.5|;F|Rhamondre Stevenson|R|3.6|13.2|;F|Jameson Williams|W|5.3|12.7|;D|Broncos D/ST|D|7|6.6|;B|Rico Dowdle|R|6.4|10.4|;B|Jacory Croskey-Merritt|R|5.8|10.4|R;B|Jakobi Meyers|W|3.8|9.9|;B|Mark Andrews|T|10.9|10.5|
-Austin Mayland~151.14~R|Bijan Robinson|R|11.1|23.8|;F|Trey McBride|T|18.1|14.8|;W|CeeDee Lamb|W|37.3|18.6|;Q|Jayden Daniels|Q|14.74|20.5|;F|TreVeyon Henderson|R|13.6|9.5|;T|Sam LaPorta|T|17.2|11.4|;D|Seahawks D/ST|D|7|7.4|;W|Brian Thomas Jr.|W|7|9.9|;R|Aaron Jones Sr.|R|12.5|14.6|;F|Romeo Doubs|W|12.6|10.8|R;B|Alvin Kamara|R|7.2|6.5|;B|Tyjae Spears|R|9|8.7|;B|Jordan Love|Q|13.8|16.5|;B|Chris Brooks|R|3.6|9.8|R
-Dean Mizrahi~71.1~R|Chase Brown|R|11.2|15.8|;Q|Lamar Jackson|Q|14.8|22.4|O;W|Terry McLaurin|W|7|12.8|D;R|Travis Etienne Jr.|R|7.1|13|R;F|Josh Downs|W|14.2|9.6|;F|Jadarian Price|R|5|13.6|R;B|George Kittle|T|18|10.7|;B|Matthew Stafford|Q|28.98|18.9|;B|Matthew Golden|W|9.8|11.1|;F|Quentin Johnston|W|2.4|10.1|;T|Dallas Goedert|T|1.4|11|;B|Jordan Addison|W|4.1|10.8|Q;D|Ravens D/ST|D|3|7.1|;W|Malachi Fields|W|5|6.2|
+Ender~114.76~R|Jahmyr Gibbs|R|23.3|25.1|;R|James Cook III|R|22.9|19.3|;B|Bo Nix|Q|14.12|19.1|;F|Xavier Worthy|W|13.5|11.2|;W|Luther Burden III|W|6.2|12.7|;W|Alec Pierce|W|2.1|11.3|R;Q|Trevor Lawrence|Q|6.16|16.4|;F|Jaylen Warren|R|9.7|11.7|;T|Dalton Kincaid|T|22.5|10.6|;B|Rachaad White|R|14.3|7.6|;B|Tyler Allgeier|R|3.9|7.2|;D|49ers D/ST|D|7|7.1|;F|Jayden Reed|W|1.4|10.1|R
+AGz~186.22~W|Amon-Ra St. Brown|W|37.2|21.2|;R|Jonathan Taylor|R|29.2|19.1|;Q|Josh Allen|Q|40.82|23.3|;B|Kyle Pitts Sr.|T|2.5|10.6|;F|Bhayshul Tuten|R|14.2|10.3|;W|Garrett Wilson|W|16.7|16.4|;R|Jeremiyah Love|R|7.5|13.1|O;F|Khalil Shakir|W|6.8|10.5|;B|Tony Pollard|R|7.5|11.5|;B|Wan'Dale Robinson|W|1.9|9.6|;B|MarShawn Lloyd|R|8.6|11.5|;F|Michael Wilson|W|3.8|10.1|;D|Buccaneers D/ST|D|2|7.9|;T|Dalton Schultz|T|28|9|;B|Caleb Douglas|W|3.9|9.6|Q
+Kenny~161.42~Q|Drake Maye|Q|8.02|18.8|;W|Davante Adams|W|41.5|16|O;R|Kenneth Walker III|R|25.8|18.5|;W|Rashee Rice|W|12.3|15.4|O;F|Tee Higgins|W|14.5|12.6|;F|Quinshon Judkins|R|9.8|12.4|O;R|David Montgomery|R|4.4|14.6|O;B|Jonathon Brooks|R|2.1|8.8|R;F|Marvin Harrison Jr.|W|0|9.5|;T|Travis Kelce|T|27.1|10.7|;D|Patriots D/ST|D|18|6.7|;B|Jerry Jeudy|W|0|7.2|;B|Jonah Coleman|R|14.8|6.3|R;B|Pat Bryant|W|1.6|7.3|R
+Schneider~135.08~R|Saquon Barkley|R|3|18.4|O;R|Christian McCaffrey|R|22.6|22.1|;W|Emeka Egbuka|W|10.3|14.3|;W|Tetairoa McMillan|W|17.1|14.1|;F|Drake London|W|8.9|13.1|;F|DeVonta Smith|W|29.7|14.4|;F|Cam Skattebo|R|9.5|13.3|;T|Tucker Kraft|T|3.5|10.8|;D|Eagles D/ST|D|2|6.9|;Q|Brock Purdy|Q|28.48|21.3|;B|Makai Lemon|W|1.9|9.1|;B|Deebo Samuel Sr.|W|6.5|12.2|O;B|Jaxson Dart|Q|0.8|18.7|R;B|Kaelon Black|R|2.5|8.5|;B|Chiefs D/ST|D|1|7.2|
+Rosen~149.26~R|Breece Hall|R|14.2|16.3|O;R|Ashton Jeanty|R|10.3|18.8|;W|Jaxon Smith-Njigba|W|44.5|19.2|;F|Ladd McConkey|W|6.5|14.9|Q;W|DJ Moore|W|-0.1|12.9|O;D|Chargers D/ST|D|4|6.9|;Q|Dak Prescott|Q|29.76|20.7|;F|D'Andre Swift|R|12.9|13.9|;B|Carnell Tate|W|5.7|11.7|;F|Parker Washington|W|16.8|12.5|;T|Harold Fannin Jr.|T|10.4|10.2|;B|J.K. Dobbins|R|3.6|13|;B|Mike Washington Jr.|R|0.7|3.9|;B|Kyle Monangai|R|7.8|10|O
+Deeny~121.12~W|George Pickens|W|10|15.2|;F|Christian Watson|W|14.1|12.8|;W|Malik Nabers|W|1.1|15.4|;R|Omarion Hampton|R|17.5|16.3|;F|Chris Olave|W|22.6|16.5|;B|Justin Herbert|Q|7.88|20.1|;T|Isaiah Likely|T|8.3|11.1|;F|Jaylen Waddle|W|23.8|12.5|;R|Javonte Williams|R|8|17.3|;Q|Caleb Williams|Q|7.72|20|;D|Rams D/ST|D|8|6.4|;B|Kenny Gainwell|R|4.5|9.7|;B|Woody Marks|R|8.5|7.8|;B|Ray Davis|R|0|3.3|;B|Keaton Mitchell|R|4.9|8.1|
+Jorge~118.16~R|De'Von Achane|R|12.3|17.7|R;W|Justin Jefferson|W|8.5|19.1|;Q|Jalen Hurts|Q|16.16|20.5|R;D|Texans D/ST|D|5|6.6|;B|Chris Godwin Jr.|W|8.8|10.2|;R|Bucky Irving|R|13|15|;T|Tyler Warren|T|14.4|11.6|O;B|Stefon Diggs|W|21.7|10.5|;F|Mike Evans|W|8.4|13.3|Q;F|Chuba Hubbard|R|14.4|14.9|;B|Blake Corum|R|10.2|10|;W|Jalen Coker|W|14.6|12.2|;B|Patrick Mahomes|Q|30.98|18.7|;F|Devaughn Vele|W|11.4|9.6|;B|Emmett Johnson|R|5.5|6.5|
+Lande~106.08~R|Derrick Henry|R|17.7|18.5|;R|Kyren Williams|R|15.7|14.8|;W|Ja'Marr Chase|W|26.5|19.8|;W|Rome Odunze|W|7.3|12|;T|Colston Loveland|T|1.3|11.6|;F|Courtland Sutton|W|5.5|12.2|;Q|Joe Burrow|Q|16.18|17|;B|DK Metcalf|W|6.7|12.5|;F|Rhamondre Stevenson|R|3.6|13.2|;F|Jameson Williams|W|5.3|12.7|;D|Broncos D/ST|D|7|6.6|;B|Rico Dowdle|R|6.4|10.4|;B|Jacory Croskey-Merritt|R|5.8|10.4|R;B|Jakobi Meyers|W|3.8|9.9|;B|Mark Andrews|T|10.9|10.5|
+Austin~151.14~R|Bijan Robinson|R|11.1|23.8|;F|Trey McBride|T|18.1|14.8|;W|CeeDee Lamb|W|37.3|18.6|;Q|Jayden Daniels|Q|14.74|20.5|;F|TreVeyon Henderson|R|13.6|9.5|;T|Sam LaPorta|T|17.2|11.4|;D|Seahawks D/ST|D|7|7.4|;W|Brian Thomas Jr.|W|7|9.9|;R|Aaron Jones Sr.|R|12.5|14.6|;F|Romeo Doubs|W|12.6|10.8|R;B|Alvin Kamara|R|7.2|6.5|;B|Tyjae Spears|R|9|8.7|;B|Jordan Love|Q|13.8|16.5|;B|Chris Brooks|R|3.6|9.8|R
+Dean~71.1~R|Chase Brown|R|11.2|15.8|;Q|Lamar Jackson|Q|14.8|22.4|O;W|Terry McLaurin|W|7|12.8|D;R|Travis Etienne Jr.|R|7.1|13|R;F|Josh Downs|W|14.2|9.6|;F|Jadarian Price|R|5|13.6|R;B|George Kittle|T|18|10.7|;B|Matthew Stafford|Q|28.98|18.9|;B|Matthew Golden|W|9.8|11.1|;F|Quentin Johnston|W|2.4|10.1|;T|Dallas Goedert|T|1.4|11|;B|Jordan Addison|W|4.1|10.8|Q;D|Ravens D/ST|D|3|7.1|;W|Malachi Fields|W|5|6.2|
 #3
-Kenny Keller~144.76~Q|Drake Maye|Q|3.76|19.4|;F|Brock Bowers|T|29.6|14.5|;W|Davante Adams|W|22.7|16.2|O;R|Kenneth Walker III|R|21.3|21.8|;W|Rashee Rice|W|15.8|13|O;F|Tee Higgins|W|21|13|;F|Quinshon Judkins|R|9.9|14.2|O;R|David Montgomery|R|6.8|12.4|O;B|Marvin Harrison Jr.|W|7|7.1|;T|Travis Kelce|T|13.9|12.9|;D|Patriots D/ST|D|0|6.1|;B|Rashod Bateman|W|5.7|8.9|Q;B|Braelon Allen|R|4.7|6.7|
-Matt Ender~143.54~R|Jahmyr Gibbs|R|41.4|26.5|;R|James Cook III|R|21.4|17.6|;W|Xavier Worthy|W|4|11.6|;W|Luther Burden III|W|19.8|11.4|;B|Trevor Lawrence|Q|19.78|18|;F|Jaylen Warren|R|22.6|16.3|;T|Dalton Kincaid|T|3.8|11.9|;B|Rachaad White|R|11.1|9.4|;D|49ers D/ST|D|1|6.9|;F|Dontayvion Wicks|W|5.2|10.1|;Q|Bryce Young|Q|13.64|17.2|;F|RJ Harvey|R|10.7|9.2|;B|Carnell Tate|W|11.8|12.1|
-Andrew Goldsmith~153.16~W|Amon-Ra St. Brown|W|11.9|20.6|;R|Jonathan Taylor|R|9.2|21.5|;Q|Josh Allen|Q|17.46|24.2|;B|Kyle Pitts Sr.|T|1.5|10.1|;F|Bhayshul Tuten|R|17|11.3|;W|Garrett Wilson|W|28.7|16.6|;R|Jeremiyah Love|R|21.9|13|O;B|Tony Pollard|R|13.6|10.9|;F|Michael Wilson|W|25.9|11.6|;T|Dalton Schultz|T|6|11.2|;B|Keon Coleman|W|4.7|6.4|;F|Malik Washington|W|11.1|10.1|;D|Panthers D/ST|D|4|7|;B|Tre Tucker|W|8.3|10|;B|Tyler Allgeier|R|4.9|7.6|
-Bryan Rosen~156.4~R|Breece Hall|R|8.5|16.6|O;R|Ashton Jeanty|R|12.3|19.4|;W|Jaxon Smith-Njigba|W|37.36|21.7|;F|Ladd McConkey|W|10.6|13.9|Q;W|DJ Moore|W|12.7|12.9|O;Q|Dak Prescott|Q|18.94|17.7|;B|D'Andre Swift|R|10.8|13.2|;F|Parker Washington|W|13|15.5|;T|Harold Fannin Jr.|T|24.1|9.9|;B|J.K. Dobbins|R|6.3|11.3|;B|Mike Washington Jr.|R|11.4|3.7|;B|Kyle Monangai|R|3.1|8.6|O;B|Denzel Boston|W|8.1|11.6|;D|Vikings D/ST|D|17|7.2|;F|Terrance Ferguson|T|1.9|10.8|R
-Jordan Schneider~146.28~R|Saquon Barkley|R|9|18.1|O;R|Christian McCaffrey|R|21.6|21.4|;F|Emeka Egbuka|W|11.2|12.7|;W|Tetairoa McMillan|W|3.7|14.7|;W|Drake London|W|30.4|15.9|;F|DeVonta Smith|W|12.5|16.1|;F|Cam Skattebo|R|13|14.5|;B|Kyler Murray|Q|10.42|17.9|;T|Tucker Kraft|T|6.6|10.4|;Q|Brock Purdy|Q|31.28|21.5|;B|Deebo Samuel Sr.|W|15.4|12.6|O;B|Kaelon Black|R|1.7|7.6|;D|Chiefs D/ST|D|7|7.5|;B|KC Concepcion|W|2.9|11.1|;B|Justin Herbert|Q|12.74|17.8|
-Jorge Fernandez~90.12~R|De'Von Achane|R|1.7|20.1|R;W|Justin Jefferson|W|5.2|19|;Q|Jalen Hurts|Q|12.62|20.3|R;D|Texans D/ST|D|10|6.7|;B|Chris Godwin Jr.|W|5.5|8.9|;R|Bucky Irving|R|7.8|16.3|;T|Tyler Warren|T|14.7|12.5|O;B|Stefon Diggs|W|7.3|11|;F|Mike Evans|W|12.4|12.8|Q;F|Chuba Hubbard|R|15|15|;B|Blake Corum|R|3.5|9.3|;W|Jalen Coker|W|3.8|14.1|;B|Patrick Mahomes|Q|15.94|20.2|;F|Devaughn Vele|W|6.9|11.7|;B|Emmett Johnson|R|1.7|6.2|
-Edsall Hilty~127.5~W|George Pickens|W|15.2|14.2|;F|Christian Watson|W|22.6|14.4|;W|Malik Nabers|W|7.6|14.9|;R|Omarion Hampton|R|5.6|15.5|;F|Chris Olave|W|21.7|18.4|;T|Isaiah Likely|T|3.3|12.5|;F|Jaylen Waddle|W|6.4|13.5|;R|Javonte Williams|R|18.3|15.5|;D|Rams D/ST|D|3|5.8|;B|Kenny Gainwell|R|3|7.7|;B|Woody Marks|R|9.1|8.9|;Q|Tyler Shough|Q|23.8|19.4|;B|Tank Bigsby|R|-0.5|3.4|R;B|Keaton Mitchell|R|13.7|5.1|;B|Juwan Johnson|T|23.3|9.3|
-Austin Mayland~133.38~R|Bijan Robinson|R|37.3|20.1|;F|Trey McBride|T|16.5|17|;F|CeeDee Lamb|W|22.2|17.9|;B|Zay Flowers|W|15.4|14.3|;W|Michael Pittman Jr.|W|3.6|11.5|R;B|TreVeyon Henderson|R|3.9|10.7|;T|Sam LaPorta|T|7.4|11.3|;D|Seahawks D/ST|D|2|7.5|;W|Brian Thomas Jr.|W|1.8|10.9|;R|Aaron Jones Sr.|R|14.2|14.2|;F|Romeo Doubs|W|7.9|11.8|R;B|Alvin Kamara|R|5.1|9.8|;B|Tyjae Spears|R|0.5|9.8|;Q|Jordan Love|Q|20.48|17.8|;B|Jared Goff|Q|19.36|17.2|
-Jordan Lande~134.88~R|Derrick Henry|R|21.9|18.7|;R|Kyren Williams|R|21.8|13.3|;W|Ja'Marr Chase|W|24.8|19.7|;B|Rome Odunze|W|7.4|10.1|;B|Colston Loveland|T|7.1|9.8|;F|Courtland Sutton|W|7.6|11.1|;Q|Joe Burrow|Q|22.58|17|;W|DK Metcalf|W|12.1|11.5|;F|Rhamondre Stevenson|R|6.8|12.2|;F|Jameson Williams|W|8.9|11.2|;B|Jacory Croskey-Merritt|R|5.3|9|R;B|Jakobi Meyers|W|19.4|9.4|;T|Mark Andrews|T|5.4|10.3|;D|Bengals D/ST|D|3|6.4|
-Dean Mizrahi~128.14~R|Chase Brown|R|8.9|17.1|;Q|Lamar Jackson|Q|20.44|21.8|O;W|Terry McLaurin|W|19.7|12.2|D;R|Travis Etienne Jr.|R|9|12.2|R;F|Josh Downs|W|12.7|12.3|;F|Jadarian Price|R|1.2|12.4|R;T|George Kittle|T|26.2|12.9|;B|Matthew Stafford|Q|22.9|16.4|;W|Matthew Golden|W|23|11.6|;F|Quentin Johnston|W|7|11.1|;B|Jordan Addison|W|20|10.7|Q;B|Oronde Gadsden|T|0|8.8|;B|Emanuel Wilson|R|1.4|9.1|;D|Eagles D/ST|D|0|7.9|
+Kenny~144.76~Q|Drake Maye|Q|3.76|19.4|;F|Brock Bowers|T|29.6|14.5|;W|Davante Adams|W|22.7|16.2|O;R|Kenneth Walker III|R|21.3|21.8|;W|Rashee Rice|W|15.8|13|O;F|Tee Higgins|W|21|13|;F|Quinshon Judkins|R|9.9|14.2|O;R|David Montgomery|R|6.8|12.4|O;B|Marvin Harrison Jr.|W|7|7.1|;T|Travis Kelce|T|13.9|12.9|;D|Patriots D/ST|D|0|6.1|;B|Rashod Bateman|W|5.7|8.9|Q;B|Braelon Allen|R|4.7|6.7|
+Ender~143.54~R|Jahmyr Gibbs|R|41.4|26.5|;R|James Cook III|R|21.4|17.6|;W|Xavier Worthy|W|4|11.6|;W|Luther Burden III|W|19.8|11.4|;B|Trevor Lawrence|Q|19.78|18|;F|Jaylen Warren|R|22.6|16.3|;T|Dalton Kincaid|T|3.8|11.9|;B|Rachaad White|R|11.1|9.4|;D|49ers D/ST|D|1|6.9|;F|Dontayvion Wicks|W|5.2|10.1|;Q|Bryce Young|Q|13.64|17.2|;F|RJ Harvey|R|10.7|9.2|;B|Carnell Tate|W|11.8|12.1|
+AGz~153.16~W|Amon-Ra St. Brown|W|11.9|20.6|;R|Jonathan Taylor|R|9.2|21.5|;Q|Josh Allen|Q|17.46|24.2|;B|Kyle Pitts Sr.|T|1.5|10.1|;F|Bhayshul Tuten|R|17|11.3|;W|Garrett Wilson|W|28.7|16.6|;R|Jeremiyah Love|R|21.9|13|O;B|Tony Pollard|R|13.6|10.9|;F|Michael Wilson|W|25.9|11.6|;T|Dalton Schultz|T|6|11.2|;B|Keon Coleman|W|4.7|6.4|;F|Malik Washington|W|11.1|10.1|;D|Panthers D/ST|D|4|7|;B|Tre Tucker|W|8.3|10|;B|Tyler Allgeier|R|4.9|7.6|
+Rosen~156.4~R|Breece Hall|R|8.5|16.6|O;R|Ashton Jeanty|R|12.3|19.4|;W|Jaxon Smith-Njigba|W|37.36|21.7|;F|Ladd McConkey|W|10.6|13.9|Q;W|DJ Moore|W|12.7|12.9|O;Q|Dak Prescott|Q|18.94|17.7|;B|D'Andre Swift|R|10.8|13.2|;F|Parker Washington|W|13|15.5|;T|Harold Fannin Jr.|T|24.1|9.9|;B|J.K. Dobbins|R|6.3|11.3|;B|Mike Washington Jr.|R|11.4|3.7|;B|Kyle Monangai|R|3.1|8.6|O;B|Denzel Boston|W|8.1|11.6|;D|Vikings D/ST|D|17|7.2|;F|Terrance Ferguson|T|1.9|10.8|R
+Schneider~146.28~R|Saquon Barkley|R|9|18.1|O;R|Christian McCaffrey|R|21.6|21.4|;F|Emeka Egbuka|W|11.2|12.7|;W|Tetairoa McMillan|W|3.7|14.7|;W|Drake London|W|30.4|15.9|;F|DeVonta Smith|W|12.5|16.1|;F|Cam Skattebo|R|13|14.5|;B|Kyler Murray|Q|10.42|17.9|;T|Tucker Kraft|T|6.6|10.4|;Q|Brock Purdy|Q|31.28|21.5|;B|Deebo Samuel Sr.|W|15.4|12.6|O;B|Kaelon Black|R|1.7|7.6|;D|Chiefs D/ST|D|7|7.5|;B|KC Concepcion|W|2.9|11.1|;B|Justin Herbert|Q|12.74|17.8|
+Jorge~90.12~R|De'Von Achane|R|1.7|20.1|R;W|Justin Jefferson|W|5.2|19|;Q|Jalen Hurts|Q|12.62|20.3|R;D|Texans D/ST|D|10|6.7|;B|Chris Godwin Jr.|W|5.5|8.9|;R|Bucky Irving|R|7.8|16.3|;T|Tyler Warren|T|14.7|12.5|O;B|Stefon Diggs|W|7.3|11|;F|Mike Evans|W|12.4|12.8|Q;F|Chuba Hubbard|R|15|15|;B|Blake Corum|R|3.5|9.3|;W|Jalen Coker|W|3.8|14.1|;B|Patrick Mahomes|Q|15.94|20.2|;F|Devaughn Vele|W|6.9|11.7|;B|Emmett Johnson|R|1.7|6.2|
+Deeny~127.5~W|George Pickens|W|15.2|14.2|;F|Christian Watson|W|22.6|14.4|;W|Malik Nabers|W|7.6|14.9|;R|Omarion Hampton|R|5.6|15.5|;F|Chris Olave|W|21.7|18.4|;T|Isaiah Likely|T|3.3|12.5|;F|Jaylen Waddle|W|6.4|13.5|;R|Javonte Williams|R|18.3|15.5|;D|Rams D/ST|D|3|5.8|;B|Kenny Gainwell|R|3|7.7|;B|Woody Marks|R|9.1|8.9|;Q|Tyler Shough|Q|23.8|19.4|;B|Tank Bigsby|R|-0.5|3.4|R;B|Keaton Mitchell|R|13.7|5.1|;B|Juwan Johnson|T|23.3|9.3|
+Austin~133.38~R|Bijan Robinson|R|37.3|20.1|;F|Trey McBride|T|16.5|17|;F|CeeDee Lamb|W|22.2|17.9|;B|Zay Flowers|W|15.4|14.3|;W|Michael Pittman Jr.|W|3.6|11.5|R;B|TreVeyon Henderson|R|3.9|10.7|;T|Sam LaPorta|T|7.4|11.3|;D|Seahawks D/ST|D|2|7.5|;W|Brian Thomas Jr.|W|1.8|10.9|;R|Aaron Jones Sr.|R|14.2|14.2|;F|Romeo Doubs|W|7.9|11.8|R;B|Alvin Kamara|R|5.1|9.8|;B|Tyjae Spears|R|0.5|9.8|;Q|Jordan Love|Q|20.48|17.8|;B|Jared Goff|Q|19.36|17.2|
+Lande~134.88~R|Derrick Henry|R|21.9|18.7|;R|Kyren Williams|R|21.8|13.3|;W|Ja'Marr Chase|W|24.8|19.7|;B|Rome Odunze|W|7.4|10.1|;B|Colston Loveland|T|7.1|9.8|;F|Courtland Sutton|W|7.6|11.1|;Q|Joe Burrow|Q|22.58|17|;W|DK Metcalf|W|12.1|11.5|;F|Rhamondre Stevenson|R|6.8|12.2|;F|Jameson Williams|W|8.9|11.2|;B|Jacory Croskey-Merritt|R|5.3|9|R;B|Jakobi Meyers|W|19.4|9.4|;T|Mark Andrews|T|5.4|10.3|;D|Bengals D/ST|D|3|6.4|
+Dean~128.14~R|Chase Brown|R|8.9|17.1|;Q|Lamar Jackson|Q|20.44|21.8|O;W|Terry McLaurin|W|19.7|12.2|D;R|Travis Etienne Jr.|R|9|12.2|R;F|Josh Downs|W|12.7|12.3|;F|Jadarian Price|R|1.2|12.4|R;T|George Kittle|T|26.2|12.9|;B|Matthew Stafford|Q|22.9|16.4|;W|Matthew Golden|W|23|11.6|;F|Quentin Johnston|W|7|11.1|;B|Jordan Addison|W|20|10.7|Q;B|Oronde Gadsden|T|0|8.8|;B|Emanuel Wilson|R|1.4|9.1|;D|Eagles D/ST|D|0|7.9|
 #4
-Matt Ender~151.06~R|Jahmyr Gibbs|R|17.7|27.2|;F|James Cook III|R|16.3|18.2|;W|Nico Collins|W|32.8|15.7|;W|Luther Burden III|W|11.4|12.7|;B|Trevor Lawrence|Q|13.08|19.1|;R|Jaylen Warren|R|15.6|17.7|;T|Dalton Kincaid|T|1.7|10.9|;F|Dontayvion Wicks|W|4.8|11.5|;Q|Bryce Young|Q|23.46|20.9|;F|RJ Harvey|R|19.3|10.2|;B|Carnell Tate|W|23.5|12.3|;B|Jaylen Wright|R|0.7|7.6|;D|Packers D/ST|D|8|6.8|;B|Kalif Raymond|W|2.6|10.1|
-Bryan Rosen~89.3~R|Ashton Jeanty|R|18.6|19.4|;W|Jaxon Smith-Njigba|W|12.6|22.7|;F|Ladd McConkey|W|0|12|Q;W|DJ Moore|W|2.7|13.3|O;Q|Dak Prescott|Q|20.1|17.9|;R|D'Andre Swift|R|7.4|15.1|;F|Parker Washington|W|2|15.8|;T|Harold Fannin Jr.|T|11.7|11.3|;F|J.K. Dobbins|R|7.2|10.4|;B|Mike Washington Jr.|R|2.7|3.2|;B|Kyle Monangai|R|30|8.4|O;B|Denzel Boston|W|12.9|10.8|;D|Vikings D/ST|D|7|8.2|;B|Justice Hill|R|4.5|5.4|
-Jorge Fernandez~113.6~B|Jalen Hurts|Q|13.52|18.1|R;D|Texans D/ST|D|4|5.8|;W|Chris Godwin Jr.|W|9.1|7.1|;R|Bucky Irving|R|6.1|16.6|;T|Tyler Warren|T|9.1|13.2|O;F|Stefon Diggs|W|8.5|13.1|;W|Mike Evans|W|12.6|12.1|Q;R|Chuba Hubbard|R|27.9|17.1|;B|Blake Corum|R|3.1|8.3|;Q|Patrick Mahomes|Q|17|19.2|;F|Devaughn Vele|W|17.4|10.8|;B|Emmett Johnson|R|2|5.1|;F|Kendre Miller|R|1.9|9|
-Kenny Keller~149.96~Q|Drake Maye|Q|26.16|18.1|;T|Brock Bowers|T|20.6|16.3|;W|Davante Adams|W|7.2|16.2|O;R|Kenneth Walker III|R|32.9|21.3|;W|Rashee Rice|W|0|15.3|O;F|Tee Higgins|W|28.7|14.1|;R|Quinshon Judkins|R|21.6|12.9|O;F|David Montgomery|R|4.3|13.9|O;B|Marvin Harrison Jr.|W|8.2|6.4|;F|Travis Kelce|T|3.5|12|;D|Patriots D/ST|D|5|4.9|;B|Rashod Bateman|W|6.6|8.1|Q;B|Braelon Allen|R|8.7|13.1|
-Austin Mayland~213.58~F|Bijan Robinson|R|29.7|22.3|;T|Trey McBride|T|10.1|17.8|;W|CeeDee Lamb|W|43.3|17.5|;W|Zay Flowers|W|27.8|16.1|;B|Michael Pittman Jr.|W|3.5|9.9|R;R|TreVeyon Henderson|R|4.2|9.7|;F|Sam LaPorta|T|22.4|11.3|;D|Seahawks D/ST|D|12|7.7|;R|Aaron Jones Sr.|R|16.8|18.7|;B|Romeo Doubs|W|23.8|9.9|R;F|Alvin Kamara|R|22.8|10.7|;B|Jordan Love|Q|13.08|15.5|;Q|Jared Goff|Q|24.48|17.9|;B|Brian Robinson Jr.|R|25.7|6.2|
-Andrew Goldsmith~116.42~W|Amon-Ra St. Brown|W|15.5|20.9|;R|Jonathan Taylor|R|22.7|21.1|;Q|Josh Allen|Q|18.52|22.8|;B|Kyle Pitts Sr.|T|7.7|7.4|;F|Bhayshul Tuten|R|11.1|13.1|;W|Garrett Wilson|W|5.7|17.1|;R|Jeremiyah Love|R|6.5|16.1|O;B|Tony Pollard|R|13|12.2|;F|Michael Wilson|W|16.5|13.7|;T|Dalton Schultz|T|2.9|9.1|;F|Malik Washington|W|12|10.7|;B|Tyler Allgeier|R|12.9|8.1|;B|Ollie Gordon II|R|20|9.2|;D|Ravens D/ST|D|5|6.5|;B|Wan'Dale Robinson|W|11|9.3|
-Dean Mizrahi~148.08~R|Chase Brown|R|19.1|16.6|;F|Puka Nacua|W|29.7|18.8|;Q|Lamar Jackson|Q|18.88|21.8|O;W|Josh Downs|W|4.6|14|;T|George Kittle|T|17|14.1|;B|Matthew Stafford|Q|11.68|17.2|;W|Matthew Golden|W|11.7|13.3|;F|Quentin Johnston|W|5|8.7|;F|Jordan Addison|W|9.1|15.2|Q;B|Oronde Gadsden|T|8.8|7.1|;R|Emanuel Wilson|R|27|11.9|;D|Steelers D/ST|D|6|8|
-Jordan Schneider~148.82~R|Saquon Barkley|R|2|14.9|O;R|Christian McCaffrey|R|16|20.8|;F|Emeka Egbuka|W|3.3|11.5|;W|Tetairoa McMillan|W|47.2|16.4|;W|Drake London|W|14.6|17.4|;F|Cam Skattebo|R|7.6|16.7|;B|Kyler Murray|Q|11.48|19.7|;T|Tucker Kraft|T|16.5|9|;Q|Brock Purdy|Q|19.62|19.5|;F|Deebo Samuel Sr.|W|18|10.9|O;B|Kaelon Black|R|1.3|5.6|;D|Chiefs D/ST|D|4|6.5|;B|Justin Herbert|Q|9.56|12.9|;B|Kenyon Sadiq|T|0|10|
-Jordan Lande~141.02~R|Derrick Henry|R|15.9|21.3|;R|Kyren Williams|R|36.7|13.4|;W|Ja'Marr Chase|W|5.7|21.2|;B|Rome Odunze|W|15.4|10.1|;B|Colston Loveland|T|11.7|8.7|;F|Courtland Sutton|W|1.4|10.7|;Q|Joe Burrow|Q|27.72|18.8|;W|DK Metcalf|W|18.5|10.3|;B|Rhamondre Stevenson|R|18.4|11.8|;F|Jameson Williams|W|18.2|10.6|;B|Jacory Croskey-Merritt|R|7|11.5|R;F|Jakobi Meyers|W|6.3|10.9|;B|Bengals D/ST|D|4|5.9|;T|Darren Waller|T|6.6|10.2|;D|Bills D/ST|D|4|7.6|
-Edsall Hilty~154.94~W|George Pickens|W|9.5|14.1|;F|Christian Watson|W|7.7|14.9|;W|Malik Nabers|W|25.2|14|;R|Omarion Hampton|R|13.3|11.1|;F|Chris Olave|W|21.6|18.9|;B|Isaiah Likely|T|13.6|12|;F|Jaylen Waddle|W|14.5|12.2|;R|Javonte Williams|R|31.3|15|;D|Rams D/ST|D|4|6.7|;B|Kenny Gainwell|R|10.7|8.3|;B|Woody Marks|R|8.2|8.6|;Q|Tyler Shough|Q|15.94|19.1|;B|Tank Bigsby|R|5.5|2.9|R;B|Keaton Mitchell|R|11.3|4.9|;T|Juwan Johnson|T|11.9|10.7|
+Ender~151.06~R|Jahmyr Gibbs|R|17.7|27.2|;F|James Cook III|R|16.3|18.2|;W|Nico Collins|W|32.8|15.7|;W|Luther Burden III|W|11.4|12.7|;B|Trevor Lawrence|Q|13.08|19.1|;R|Jaylen Warren|R|15.6|17.7|;T|Dalton Kincaid|T|1.7|10.9|;F|Dontayvion Wicks|W|4.8|11.5|;Q|Bryce Young|Q|23.46|20.9|;F|RJ Harvey|R|19.3|10.2|;B|Carnell Tate|W|23.5|12.3|;B|Jaylen Wright|R|0.7|7.6|;D|Packers D/ST|D|8|6.8|;B|Kalif Raymond|W|2.6|10.1|
+Rosen~89.3~R|Ashton Jeanty|R|18.6|19.4|;W|Jaxon Smith-Njigba|W|12.6|22.7|;F|Ladd McConkey|W|0|12|Q;W|DJ Moore|W|2.7|13.3|O;Q|Dak Prescott|Q|20.1|17.9|;R|D'Andre Swift|R|7.4|15.1|;F|Parker Washington|W|2|15.8|;T|Harold Fannin Jr.|T|11.7|11.3|;F|J.K. Dobbins|R|7.2|10.4|;B|Mike Washington Jr.|R|2.7|3.2|;B|Kyle Monangai|R|30|8.4|O;B|Denzel Boston|W|12.9|10.8|;D|Vikings D/ST|D|7|8.2|;B|Justice Hill|R|4.5|5.4|
+Jorge~113.6~B|Jalen Hurts|Q|13.52|18.1|R;D|Texans D/ST|D|4|5.8|;W|Chris Godwin Jr.|W|9.1|7.1|;R|Bucky Irving|R|6.1|16.6|;T|Tyler Warren|T|9.1|13.2|O;F|Stefon Diggs|W|8.5|13.1|;W|Mike Evans|W|12.6|12.1|Q;R|Chuba Hubbard|R|27.9|17.1|;B|Blake Corum|R|3.1|8.3|;Q|Patrick Mahomes|Q|17|19.2|;F|Devaughn Vele|W|17.4|10.8|;B|Emmett Johnson|R|2|5.1|;F|Kendre Miller|R|1.9|9|
+Kenny~149.96~Q|Drake Maye|Q|26.16|18.1|;T|Brock Bowers|T|20.6|16.3|;W|Davante Adams|W|7.2|16.2|O;R|Kenneth Walker III|R|32.9|21.3|;W|Rashee Rice|W|0|15.3|O;F|Tee Higgins|W|28.7|14.1|;R|Quinshon Judkins|R|21.6|12.9|O;F|David Montgomery|R|4.3|13.9|O;B|Marvin Harrison Jr.|W|8.2|6.4|;F|Travis Kelce|T|3.5|12|;D|Patriots D/ST|D|5|4.9|;B|Rashod Bateman|W|6.6|8.1|Q;B|Braelon Allen|R|8.7|13.1|
+Austin~213.58~F|Bijan Robinson|R|29.7|22.3|;T|Trey McBride|T|10.1|17.8|;W|CeeDee Lamb|W|43.3|17.5|;W|Zay Flowers|W|27.8|16.1|;B|Michael Pittman Jr.|W|3.5|9.9|R;R|TreVeyon Henderson|R|4.2|9.7|;F|Sam LaPorta|T|22.4|11.3|;D|Seahawks D/ST|D|12|7.7|;R|Aaron Jones Sr.|R|16.8|18.7|;B|Romeo Doubs|W|23.8|9.9|R;F|Alvin Kamara|R|22.8|10.7|;B|Jordan Love|Q|13.08|15.5|;Q|Jared Goff|Q|24.48|17.9|;B|Brian Robinson Jr.|R|25.7|6.2|
+AGz~116.42~W|Amon-Ra St. Brown|W|15.5|20.9|;R|Jonathan Taylor|R|22.7|21.1|;Q|Josh Allen|Q|18.52|22.8|;B|Kyle Pitts Sr.|T|7.7|7.4|;F|Bhayshul Tuten|R|11.1|13.1|;W|Garrett Wilson|W|5.7|17.1|;R|Jeremiyah Love|R|6.5|16.1|O;B|Tony Pollard|R|13|12.2|;F|Michael Wilson|W|16.5|13.7|;T|Dalton Schultz|T|2.9|9.1|;F|Malik Washington|W|12|10.7|;B|Tyler Allgeier|R|12.9|8.1|;B|Ollie Gordon II|R|20|9.2|;D|Ravens D/ST|D|5|6.5|;B|Wan'Dale Robinson|W|11|9.3|
+Dean~148.08~R|Chase Brown|R|19.1|16.6|;F|Puka Nacua|W|29.7|18.8|;Q|Lamar Jackson|Q|18.88|21.8|O;W|Josh Downs|W|4.6|14|;T|George Kittle|T|17|14.1|;B|Matthew Stafford|Q|11.68|17.2|;W|Matthew Golden|W|11.7|13.3|;F|Quentin Johnston|W|5|8.7|;F|Jordan Addison|W|9.1|15.2|Q;B|Oronde Gadsden|T|8.8|7.1|;R|Emanuel Wilson|R|27|11.9|;D|Steelers D/ST|D|6|8|
+Schneider~148.82~R|Saquon Barkley|R|2|14.9|O;R|Christian McCaffrey|R|16|20.8|;F|Emeka Egbuka|W|3.3|11.5|;W|Tetairoa McMillan|W|47.2|16.4|;W|Drake London|W|14.6|17.4|;F|Cam Skattebo|R|7.6|16.7|;B|Kyler Murray|Q|11.48|19.7|;T|Tucker Kraft|T|16.5|9|;Q|Brock Purdy|Q|19.62|19.5|;F|Deebo Samuel Sr.|W|18|10.9|O;B|Kaelon Black|R|1.3|5.6|;D|Chiefs D/ST|D|4|6.5|;B|Justin Herbert|Q|9.56|12.9|;B|Kenyon Sadiq|T|0|10|
+Lande~141.02~R|Derrick Henry|R|15.9|21.3|;R|Kyren Williams|R|36.7|13.4|;W|Ja'Marr Chase|W|5.7|21.2|;B|Rome Odunze|W|15.4|10.1|;B|Colston Loveland|T|11.7|8.7|;F|Courtland Sutton|W|1.4|10.7|;Q|Joe Burrow|Q|27.72|18.8|;W|DK Metcalf|W|18.5|10.3|;B|Rhamondre Stevenson|R|18.4|11.8|;F|Jameson Williams|W|18.2|10.6|;B|Jacory Croskey-Merritt|R|7|11.5|R;F|Jakobi Meyers|W|6.3|10.9|;B|Bengals D/ST|D|4|5.9|;T|Darren Waller|T|6.6|10.2|;D|Bills D/ST|D|4|7.6|
+Deeny~154.94~W|George Pickens|W|9.5|14.1|;F|Christian Watson|W|7.7|14.9|;W|Malik Nabers|W|25.2|14|;R|Omarion Hampton|R|13.3|11.1|;F|Chris Olave|W|21.6|18.9|;B|Isaiah Likely|T|13.6|12|;F|Jaylen Waddle|W|14.5|12.2|;R|Javonte Williams|R|31.3|15|;D|Rams D/ST|D|4|6.7|;B|Kenny Gainwell|R|10.7|8.3|;B|Woody Marks|R|8.2|8.6|;Q|Tyler Shough|Q|15.94|19.1|;B|Tank Bigsby|R|5.5|2.9|R;B|Keaton Mitchell|R|11.3|4.9|;T|Juwan Johnson|T|11.9|10.7|
 #5
-Jorge Fernandez~159~W|Justin Jefferson|W|18.8|19.6|;Q|Jalen Hurts|Q|13|16.5|R;D|Texans D/ST|D|12|6.6|;B|Chris Godwin Jr.|W|7|6.9|;R|Bucky Irving|R|33.5|15.8|;T|Tyler Warren|T|21.4|12|O;W|Mike Evans|W|28.3|13.1|Q;R|Blake Corum|R|16.2|8.5|;F|Devaughn Vele|W|6.6|11|;F|Keon Coleman|W|7.7|8.9|;F|KC Concepcion|W|1.5|10.7|
-Matt Ender~153.54~R|Jahmyr Gibbs|R|39.7|28|;R|James Cook III|R|24.8|16.3|;W|Nico Collins|W|10.6|17|;W|Luther Burden III|W|8.9|12.6|;Q|Trevor Lawrence|Q|23.74|19.4|;F|Jaylen Warren|R|38.8|18.3|;T|Dalton Kincaid|T|3.7|8.9|;B|Dontayvion Wicks|W|11.3|10.3|;F|RJ Harvey|R|0.7|11.4|;F|Carnell Tate|W|1.6|14|;B|Jaylen Wright|R|1.1|7.8|;B|Will Shipley|R|8.3|10.4|R;D|Cowboys D/ST|D|1|8|
-Bryan Rosen~141.24~R|Ashton Jeanty|R|10.7|18.3|;W|Jaxon Smith-Njigba|W|24.8|21.3|;Q|Dak Prescott|Q|14.64|18.2|;R|D'Andre Swift|R|17.3|17.7|;W|Parker Washington|W|32.4|14.5|;T|Harold Fannin Jr.|T|1.4|12.2|;F|J.K. Dobbins|R|15.4|11|;B|Mike Washington Jr.|R|2|5|;B|Denzel Boston|W|13.6|12.2|;D|Vikings D/ST|D|10|7.2|;F|Khalil Shakir|W|11|10.1|;F|Tre' Harris|W|3.6|10|O
-Austin Mayland~133.74~F|Bijan Robinson|R|15.8|23.1|;T|Trey McBride|T|21.6|19.2|;W|CeeDee Lamb|W|2.9|19.8|;F|Zay Flowers|W|14.6|14.5|;B|Jayden Daniels|Q|34.26|21.1|;R|TreVeyon Henderson|R|4.8|10.9|;F|Sam LaPorta|T|19.8|13.3|;R|Aaron Jones Sr.|R|20.7|18.1|;W|Romeo Doubs|W|2.6|12.4|R;B|Alvin Kamara|R|2.6|11.4|;Q|Jared Goff|Q|28.94|20.3|;B|Keenan Allen|W|9.5|10.1|;B|Brian Robinson Jr.|R|1.6|8.3|;D|Jaguars D/ST|D|2|7.4|;B|Kendre Miller|R|9|8|
-Kenny Keller~139.66~Q|Drake Maye|Q|41.46|19.1|;T|Brock Bowers|T|25|16.8|;W|Davante Adams|W|22.1|16|O;F|Kenneth Walker III|R||0|;W|Tee Higgins|W|4.2|13.1|;R|Quinshon Judkins|R|8|15|O;R|David Montgomery|R|1.1|12.2|O;D|Patriots D/ST|D|6|6.3|;F|Rashod Bateman|W|11.2|5.7|Q;F|Braelon Allen|R|20.6|14.5|
-Dean Mizrahi~133.72~R|Chase Brown|R|7|17.9|;F|Puka Nacua|W|39.7|22.6|;B|Terry McLaurin|W|12.2|13.1|D;W|Josh Downs|W|7.7|12.4|;T|George Kittle|T|7.4|14|;Q|Matthew Stafford|Q|29.32|18.9|;W|Matthew Golden|W|22.3|13.2|;B|Dallas Goedert|T|9.8|11|;F|Oronde Gadsden|T|0|7.3|;R|Emanuel Wilson|R|13.2|14|;D|Steelers D/ST|D|1|7|;F|Antonio Williams|W|6.1|9.8|
-Andrew Goldsmith~105.78~W|Amon-Ra St. Brown|W|12.9|20.7|;R|Jonathan Taylor|R|11.2|19.7|;Q|Josh Allen|Q|32.5|20.4|;R|Bhayshul Tuten|R|11.6|14.4|;F|Garrett Wilson|W|25.4|15.1|;F|Jeremiyah Love|R|2.2|14.8|O;B|Tony Pollard|R|5.2|14.1|;W|Michael Wilson|W|7.28|17.4|;B|Malik Washington|W|12.1|11.3|;B|Tyler Allgeier|R|3.6|9.5|;B|Ollie Gordon II|R|14.8|11.2|;T|T.J. Hockenson|T|1.7|10.6|Q;B|Mike Gesicki|T|7.4|7.4|;D|Bears D/ST|D|1|6.7|;F|Roman Wilson|W|0|10.4|R
-Jordan Lande~147~R|Derrick Henry|R|23|17.5|;R|Kyren Williams|R|19.6|18.2|;W|Ja'Marr Chase|W|19.7|22.6|;B|Rome Odunze|W|5|11.2|;T|Colston Loveland|T|3.9|9.8|;B|Courtland Sutton|W|9.8|10.4|;Q|Joe Burrow|Q|24.6|20.8|;W|DK Metcalf|W|5.3|12.7|;F|Rhamondre Stevenson|R|17.5|13.5|;F|Jameson Williams|W|18.7|11.2|;B|Jacory Croskey-Merritt|R|14.2|9.2|R;F|Jakobi Meyers|W|5.7|10.8|;D|Bengals D/ST|D|9|7.2|;B|Bills D/ST|D|2|5.2|
-Jordan Schneider~115.26~R|Christian McCaffrey|R|17.3|19.1|;W|Emeka Egbuka|W|17.2|10|;W|Drake London|W|20.8|16.6|;R|Cam Skattebo|R|7.1|13.6|;T|Tucker Kraft|T|11.6|10.7|;Q|Brock Purdy|Q|16.16|18.6|;F|Deebo Samuel Sr.|W|2.5|11.2|O;B|Kaelon Black|R|1.6|5.2|;B|Justin Herbert|Q|10.24|14.4|;F|Kenyon Sadiq|T|0.3|9.6|;D|Falcons D/ST|D|11|6.7|;F|Wan'Dale Robinson|W|11.3|9.1|
-Edsall Hilty~162.14~W|George Pickens|W|30|13.6|;F|Christian Watson|W|34.3|14.2|;W|Malik Nabers|W|31.1|13.9|;R|Omarion Hampton|R|4.9|12.4|;F|Chris Olave|W|8.6|17.2|;T|Isaiah Likely|T|32.4|13.2|;F|Jaylen Waddle|W|4.8|11.6|;R|Javonte Williams|R|14.2|18|;D|Rams D/ST|D|2|5.7|;B|Kenny Gainwell|R|5.8|7.3|;B|Woody Marks|R|12.5|7.7|;Q|Tyler Shough|Q|-0.16|17|;B|Keaton Mitchell|R|5.9|8.4|;B|Juwan Johnson|T|5.6|10.2|;B|Seth McGowan|R|2.9|3.4|
+Jorge~159~W|Justin Jefferson|W|18.8|19.6|;Q|Jalen Hurts|Q|13|16.5|R;D|Texans D/ST|D|12|6.6|;B|Chris Godwin Jr.|W|7|6.9|;R|Bucky Irving|R|33.5|15.8|;T|Tyler Warren|T|21.4|12|O;W|Mike Evans|W|28.3|13.1|Q;R|Blake Corum|R|16.2|8.5|;F|Devaughn Vele|W|6.6|11|;F|Keon Coleman|W|7.7|8.9|;F|KC Concepcion|W|1.5|10.7|
+Ender~153.54~R|Jahmyr Gibbs|R|39.7|28|;R|James Cook III|R|24.8|16.3|;W|Nico Collins|W|10.6|17|;W|Luther Burden III|W|8.9|12.6|;Q|Trevor Lawrence|Q|23.74|19.4|;F|Jaylen Warren|R|38.8|18.3|;T|Dalton Kincaid|T|3.7|8.9|;B|Dontayvion Wicks|W|11.3|10.3|;F|RJ Harvey|R|0.7|11.4|;F|Carnell Tate|W|1.6|14|;B|Jaylen Wright|R|1.1|7.8|;B|Will Shipley|R|8.3|10.4|R;D|Cowboys D/ST|D|1|8|
+Rosen~141.24~R|Ashton Jeanty|R|10.7|18.3|;W|Jaxon Smith-Njigba|W|24.8|21.3|;Q|Dak Prescott|Q|14.64|18.2|;R|D'Andre Swift|R|17.3|17.7|;W|Parker Washington|W|32.4|14.5|;T|Harold Fannin Jr.|T|1.4|12.2|;F|J.K. Dobbins|R|15.4|11|;B|Mike Washington Jr.|R|2|5|;B|Denzel Boston|W|13.6|12.2|;D|Vikings D/ST|D|10|7.2|;F|Khalil Shakir|W|11|10.1|;F|Tre' Harris|W|3.6|10|O
+Austin~133.74~F|Bijan Robinson|R|15.8|23.1|;T|Trey McBride|T|21.6|19.2|;W|CeeDee Lamb|W|2.9|19.8|;F|Zay Flowers|W|14.6|14.5|;B|Jayden Daniels|Q|34.26|21.1|;R|TreVeyon Henderson|R|4.8|10.9|;F|Sam LaPorta|T|19.8|13.3|;R|Aaron Jones Sr.|R|20.7|18.1|;W|Romeo Doubs|W|2.6|12.4|R;B|Alvin Kamara|R|2.6|11.4|;Q|Jared Goff|Q|28.94|20.3|;B|Keenan Allen|W|9.5|10.1|;B|Brian Robinson Jr.|R|1.6|8.3|;D|Jaguars D/ST|D|2|7.4|;B|Kendre Miller|R|9|8|
+Kenny~139.66~Q|Drake Maye|Q|41.46|19.1|;T|Brock Bowers|T|25|16.8|;W|Davante Adams|W|22.1|16|O;F|Kenneth Walker III|R||0|;W|Tee Higgins|W|4.2|13.1|;R|Quinshon Judkins|R|8|15|O;R|David Montgomery|R|1.1|12.2|O;D|Patriots D/ST|D|6|6.3|;F|Rashod Bateman|W|11.2|5.7|Q;F|Braelon Allen|R|20.6|14.5|
+Dean~133.72~R|Chase Brown|R|7|17.9|;F|Puka Nacua|W|39.7|22.6|;B|Terry McLaurin|W|12.2|13.1|D;W|Josh Downs|W|7.7|12.4|;T|George Kittle|T|7.4|14|;Q|Matthew Stafford|Q|29.32|18.9|;W|Matthew Golden|W|22.3|13.2|;B|Dallas Goedert|T|9.8|11|;F|Oronde Gadsden|T|0|7.3|;R|Emanuel Wilson|R|13.2|14|;D|Steelers D/ST|D|1|7|;F|Antonio Williams|W|6.1|9.8|
+AGz~105.78~W|Amon-Ra St. Brown|W|12.9|20.7|;R|Jonathan Taylor|R|11.2|19.7|;Q|Josh Allen|Q|32.5|20.4|;R|Bhayshul Tuten|R|11.6|14.4|;F|Garrett Wilson|W|25.4|15.1|;F|Jeremiyah Love|R|2.2|14.8|O;B|Tony Pollard|R|5.2|14.1|;W|Michael Wilson|W|7.28|17.4|;B|Malik Washington|W|12.1|11.3|;B|Tyler Allgeier|R|3.6|9.5|;B|Ollie Gordon II|R|14.8|11.2|;T|T.J. Hockenson|T|1.7|10.6|Q;B|Mike Gesicki|T|7.4|7.4|;D|Bears D/ST|D|1|6.7|;F|Roman Wilson|W|0|10.4|R
+Lande~147~R|Derrick Henry|R|23|17.5|;R|Kyren Williams|R|19.6|18.2|;W|Ja'Marr Chase|W|19.7|22.6|;B|Rome Odunze|W|5|11.2|;T|Colston Loveland|T|3.9|9.8|;B|Courtland Sutton|W|9.8|10.4|;Q|Joe Burrow|Q|24.6|20.8|;W|DK Metcalf|W|5.3|12.7|;F|Rhamondre Stevenson|R|17.5|13.5|;F|Jameson Williams|W|18.7|11.2|;B|Jacory Croskey-Merritt|R|14.2|9.2|R;F|Jakobi Meyers|W|5.7|10.8|;D|Bengals D/ST|D|9|7.2|;B|Bills D/ST|D|2|5.2|
+Schneider~115.26~R|Christian McCaffrey|R|17.3|19.1|;W|Emeka Egbuka|W|17.2|10|;W|Drake London|W|20.8|16.6|;R|Cam Skattebo|R|7.1|13.6|;T|Tucker Kraft|T|11.6|10.7|;Q|Brock Purdy|Q|16.16|18.6|;F|Deebo Samuel Sr.|W|2.5|11.2|O;B|Kaelon Black|R|1.6|5.2|;B|Justin Herbert|Q|10.24|14.4|;F|Kenyon Sadiq|T|0.3|9.6|;D|Falcons D/ST|D|11|6.7|;F|Wan'Dale Robinson|W|11.3|9.1|
+Deeny~162.14~W|George Pickens|W|30|13.6|;F|Christian Watson|W|34.3|14.2|;W|Malik Nabers|W|31.1|13.9|;R|Omarion Hampton|R|4.9|12.4|;F|Chris Olave|W|8.6|17.2|;T|Isaiah Likely|T|32.4|13.2|;F|Jaylen Waddle|W|4.8|11.6|;R|Javonte Williams|R|14.2|18|;D|Rams D/ST|D|2|5.7|;B|Kenny Gainwell|R|5.8|7.3|;B|Woody Marks|R|12.5|7.7|;Q|Tyler Shough|Q|-0.16|17|;B|Keaton Mitchell|R|5.9|8.4|;B|Juwan Johnson|T|5.6|10.2|;B|Seth McGowan|R|2.9|3.4|
 #7
-Dean Mizrahi~122.4~R|Chase Brown|R|9.8|15|;F|Puka Nacua|W|21.8|23.4|;W|Josh Downs|W|3.8|8.5|;T|George Kittle|T|14.8|17.1|;Q|Matthew Stafford|Q|17.5|19.5|;W|Matthew Golden|W|9.9|17.5|Q;F|Dallas Goedert|T|9.8|11.5|;B|Jordan Addison|W|4.3|11.1|;R|Emanuel Wilson|R|20.5|11|;D|Steelers D/ST|D|7|7|;B|Tyler Allgeier|R|7.9|11.4|;F|Courtland Sutton|W|7.5|9|;B|Colby Parkinson|T|9.8|8.2|
-Matt Ender~115.72~R|Jahmyr Gibbs|R|19.3|26.9|;W|Nico Collins|W|2.6|17.2|;W|Luther Burden III|W|25.7|13|;Q|Bryce Young|Q|5.42|18.3|;R|RJ Harvey|R|14|11.5|;B|Caleb Williams|Q|24.12|18.2|;F|Carnell Tate|W|9.9|11.4|;F|Xavier Worthy|W|4.1|12.7|;D|Vikings D/ST|D|9|8.2|;T|Hunter Henry|T|14.1|8.2|;F|Chris Olave|W|11.6|16.3|
-Austin Mayland~140.72~R|Bijan Robinson|R|17.2|21.9|;T|Trey McBride|T|29.1|16.2|;W|CeeDee Lamb|W|24.4|19.2|;W|Zay Flowers|W|29.7|15.8|;B|TreVeyon Henderson|R|4.3|7.3|;F|Sam LaPorta|T|2.8|12.8|;R|Aaron Jones Sr.|R|3.6|12.5|Q;B|Alvin Kamara|R|13.2|8.2|;Q|Jared Goff|Q|20.02|19.2|;F|Keenan Allen|W|6.1|9.1|;F|Kendre Miller|R|5.8|9.6|;D|Chiefs D/ST|D|2|7.3|;B|Kyle Pitts Sr.|T|13.2|9.9|
-Jordan Lande~125.06~R|Derrick Henry|R|5.9|19|;R|Kyren Williams|R|18.1|20.1|;F|Ja'Marr Chase|W|17.2|22.6|;B|Rome Odunze|W|10.9|10.5|;B|Joe Burrow|Q|28.88|20.1|;W|DK Metcalf|W|7.6|15.3|;F|Rhamondre Stevenson|R|22.5|11.7|;F|Jameson Williams|W|26.1|11|;B|Rico Dowdle|R|14.6|7.9|;W|Germie Bernard|W|5.7|13.7|;T|Pat Freiermuth|T|4|10.1|;Q|Jordan Love|Q|16.96|20.6|;D|Jets D/ST|D|1|7.5|;B|DeMario Douglas|W|5.3|10.7|
-Jorge Fernandez~127.52~W|A.J. Brown|W|7.8|16.5|;W|Justin Jefferson|W|8.4|19.1|;D|Texans D/ST|D|3|7.9|;R|Bucky Irving|R|26|14.6|;R|Chuba Hubbard|R|10|15.4|;F|Blake Corum|R|17.1|10.2|;F|Jalen Coker|W|1.9|15.9|Q;B|Patrick Mahomes|Q|6|16.1|;B|Devaughn Vele|W|16.4|10.4|;F|Tre Tucker|W|23.3|10.6|;Q|C.J. Stroud|Q|16.52|20.1|;T|T.J. Hockenson|T|13.5|10.7|;B|Bam Knight|R|9.3|8.3|
-Edsall Hilty~125.62~W|George Pickens|W|15.7|13.6|;F|Christian Watson|W|10.7|17.3|;W|Malik Nabers|W|20.1|18.3|;T|Isaiah Likely|T|3.2|14.6|;F|Jaylen Waddle|W|8.8|11.4|Q;R|Javonte Williams|R|23.5|17.3|;D|Rams D/ST|D|2|5.6|;B|Kenny Gainwell|R|8.8|6.7|;R|Woody Marks|R|9.1|14.4|;B|Juwan Johnson|T|1.7|8.7|;B|Emmett Johnson|R|3.7|5.3|;Q|Tyler Shough|Q|13.82|15.7|;F|Jaylen Warren|R|18.7|18.2|
-Bryan Rosen~172.68~R|Ashton Jeanty|R|21.6|17.4|;W|Jaxon Smith-Njigba|W|33.3|20.9|;Q|Dak Prescott|Q|23.28|17.3|;R|D'Andre Swift|R|19|16.6|;F|Harold Fannin Jr.|T|13.1|8.3|;F|J.K. Dobbins|R|8.3|13.9|;W|Denzel Boston|W|5.7|12.3|;F|Omar Cooper Jr.|W|24.5|8.1|;D|Cowboys D/ST|D|4|7|;T|Colston Loveland|T|19.9|11.7|;B|Konata Mumpfield|W|2.5|7.5|
-Jordan Schneider~131.12~R|Saquon Barkley|R|15.1|15.6|Q;R|Christian McCaffrey|R|22|22.5|Q;W|Tetairoa McMillan|W|8|16.3|;W|Drake London|W|19.6|17.8|;F|Cam Skattebo|R|21.1|8|Q;T|Tucker Kraft|T|14.8|12.3|;Q|Brock Purdy|Q|12.02|21.1|;B|Kaelon Black|R|10.9|6.5|;F|Jordan Mason|R|6.8|10.6|;B|Dameon Pierce|R|11.8|6.9|;D|Browns D/ST|D|5|6.4|;B|Kyler Murray|Q|13.9|18.5|;F|Chris Godwin Jr.|W|6.7|11.3|;B|Makai Lemon|W|19.7|8.7|
-Kenny Keller~164.14~Q|Drake Maye|Q|29.44|21.4|;T|Brock Bowers|T|13.3|19.1|;R|Kenneth Walker III|R|9.7|19.7|;W|Tee Higgins|W|28.8|14.7|;F|Quinshon Judkins|R|23.4|13.6|;W|Marvin Harrison Jr.|W|7.6|7.4|;F|Travis Kelce|T|8.4|10.3|;D|Patriots D/ST|D|2|5.6|;B|Jonah Coleman|R|8.9|2.7|;F|Braelon Allen|R|21.4|15.2|;R|Josh Jacobs|R|20.1|12.9|Y
-Andrew Goldsmith~119.5~W|Amon-Ra St. Brown|W|26.2|20.2|Q;R|Jonathan Taylor|R|19|15.8|;W|Garrett Wilson|W|4.6|15.6|;B|Tony Pollard|R|38.5|14.5|;F|Michael Wilson|W|10.6|12.6|;F|Malik Washington|W|6.5|10.4|;R|Ollie Gordon II|R|19.3|12.2|;T|Tyler Higbee|T|3.4|7.5|;F|Ja'Kobi Lane|W|5.5|4.8|;B|Christian Kirk|W|0|8.1|;Q|Kirk Cousins|Q|20.4|17|;D|Broncos D/ST|D|4|6.6|`;
+Dean~122.4~R|Chase Brown|R|9.8|15|;F|Puka Nacua|W|21.8|23.4|;W|Josh Downs|W|3.8|8.5|;T|George Kittle|T|14.8|17.1|;Q|Matthew Stafford|Q|17.5|19.5|;W|Matthew Golden|W|9.9|17.5|Q;F|Dallas Goedert|T|9.8|11.5|;B|Jordan Addison|W|4.3|11.1|;R|Emanuel Wilson|R|20.5|11|;D|Steelers D/ST|D|7|7|;B|Tyler Allgeier|R|7.9|11.4|;F|Courtland Sutton|W|7.5|9|;B|Colby Parkinson|T|9.8|8.2|
+Ender~115.72~R|Jahmyr Gibbs|R|19.3|26.9|;W|Nico Collins|W|2.6|17.2|;W|Luther Burden III|W|25.7|13|;Q|Bryce Young|Q|5.42|18.3|;R|RJ Harvey|R|14|11.5|;B|Caleb Williams|Q|24.12|18.2|;F|Carnell Tate|W|9.9|11.4|;F|Xavier Worthy|W|4.1|12.7|;D|Vikings D/ST|D|9|8.2|;T|Hunter Henry|T|14.1|8.2|;F|Chris Olave|W|11.6|16.3|
+Austin~140.72~R|Bijan Robinson|R|17.2|21.9|;T|Trey McBride|T|29.1|16.2|;W|CeeDee Lamb|W|24.4|19.2|;W|Zay Flowers|W|29.7|15.8|;B|TreVeyon Henderson|R|4.3|7.3|;F|Sam LaPorta|T|2.8|12.8|;R|Aaron Jones Sr.|R|3.6|12.5|Q;B|Alvin Kamara|R|13.2|8.2|;Q|Jared Goff|Q|20.02|19.2|;F|Keenan Allen|W|6.1|9.1|;F|Kendre Miller|R|5.8|9.6|;D|Chiefs D/ST|D|2|7.3|;B|Kyle Pitts Sr.|T|13.2|9.9|
+Lande~125.06~R|Derrick Henry|R|5.9|19|;R|Kyren Williams|R|18.1|20.1|;F|Ja'Marr Chase|W|17.2|22.6|;B|Rome Odunze|W|10.9|10.5|;B|Joe Burrow|Q|28.88|20.1|;W|DK Metcalf|W|7.6|15.3|;F|Rhamondre Stevenson|R|22.5|11.7|;F|Jameson Williams|W|26.1|11|;B|Rico Dowdle|R|14.6|7.9|;W|Germie Bernard|W|5.7|13.7|;T|Pat Freiermuth|T|4|10.1|;Q|Jordan Love|Q|16.96|20.6|;D|Jets D/ST|D|1|7.5|;B|DeMario Douglas|W|5.3|10.7|
+Jorge~127.52~W|A.J. Brown|W|7.8|16.5|;W|Justin Jefferson|W|8.4|19.1|;D|Texans D/ST|D|3|7.9|;R|Bucky Irving|R|26|14.6|;R|Chuba Hubbard|R|10|15.4|;F|Blake Corum|R|17.1|10.2|;F|Jalen Coker|W|1.9|15.9|Q;B|Patrick Mahomes|Q|6|16.1|;B|Devaughn Vele|W|16.4|10.4|;F|Tre Tucker|W|23.3|10.6|;Q|C.J. Stroud|Q|16.52|20.1|;T|T.J. Hockenson|T|13.5|10.7|;B|Bam Knight|R|9.3|8.3|
+Deeny~125.62~W|George Pickens|W|15.7|13.6|;F|Christian Watson|W|10.7|17.3|;W|Malik Nabers|W|20.1|18.3|;T|Isaiah Likely|T|3.2|14.6|;F|Jaylen Waddle|W|8.8|11.4|Q;R|Javonte Williams|R|23.5|17.3|;D|Rams D/ST|D|2|5.6|;B|Kenny Gainwell|R|8.8|6.7|;R|Woody Marks|R|9.1|14.4|;B|Juwan Johnson|T|1.7|8.7|;B|Emmett Johnson|R|3.7|5.3|;Q|Tyler Shough|Q|13.82|15.7|;F|Jaylen Warren|R|18.7|18.2|
+Rosen~172.68~R|Ashton Jeanty|R|21.6|17.4|;W|Jaxon Smith-Njigba|W|33.3|20.9|;Q|Dak Prescott|Q|23.28|17.3|;R|D'Andre Swift|R|19|16.6|;F|Harold Fannin Jr.|T|13.1|8.3|;F|J.K. Dobbins|R|8.3|13.9|;W|Denzel Boston|W|5.7|12.3|;F|Omar Cooper Jr.|W|24.5|8.1|;D|Cowboys D/ST|D|4|7|;T|Colston Loveland|T|19.9|11.7|;B|Konata Mumpfield|W|2.5|7.5|
+Schneider~131.12~R|Saquon Barkley|R|15.1|15.6|Q;R|Christian McCaffrey|R|22|22.5|Q;W|Tetairoa McMillan|W|8|16.3|;W|Drake London|W|19.6|17.8|;F|Cam Skattebo|R|21.1|8|Q;T|Tucker Kraft|T|14.8|12.3|;Q|Brock Purdy|Q|12.02|21.1|;B|Kaelon Black|R|10.9|6.5|;F|Jordan Mason|R|6.8|10.6|;B|Dameon Pierce|R|11.8|6.9|;D|Browns D/ST|D|5|6.4|;B|Kyler Murray|Q|13.9|18.5|;F|Chris Godwin Jr.|W|6.7|11.3|;B|Makai Lemon|W|19.7|8.7|
+Kenny~164.14~Q|Drake Maye|Q|29.44|21.4|;T|Brock Bowers|T|13.3|19.1|;R|Kenneth Walker III|R|9.7|19.7|;W|Tee Higgins|W|28.8|14.7|;F|Quinshon Judkins|R|23.4|13.6|;W|Marvin Harrison Jr.|W|7.6|7.4|;F|Travis Kelce|T|8.4|10.3|;D|Patriots D/ST|D|2|5.6|;B|Jonah Coleman|R|8.9|2.7|;F|Braelon Allen|R|21.4|15.2|;R|Josh Jacobs|R|20.1|12.9|Y
+AGz~119.5~W|Amon-Ra St. Brown|W|26.2|20.2|Q;R|Jonathan Taylor|R|19|15.8|;W|Garrett Wilson|W|4.6|15.6|;B|Tony Pollard|R|38.5|14.5|;F|Michael Wilson|W|10.6|12.6|;F|Malik Washington|W|6.5|10.4|;R|Ollie Gordon II|R|19.3|12.2|;T|Tyler Higbee|T|3.4|7.5|;F|Ja'Kobi Lane|W|5.5|4.8|;B|Christian Kirk|W|0|8.1|;Q|Kirk Cousins|Q|20.4|17|;D|Broncos D/ST|D|4|6.6|
+#8
+Lande~172.48~R|Derrick Henry|R|14|19.45|;R|Kyren Williams|R|12.9|18.46|;F|Ja'Marr Chase|W|33.1|22.64|;B|Rome Odunze|W|12.7|9.45|;Q|Joe Burrow|Q|43.48|23.69|;W|DK Metcalf|W|1.4|12.51|;F|Rhamondre Stevenson|R|12|16.1|;F|Jameson Williams|W|17|11.35|;B|Rico Dowdle|R|11.6|9.46|;I|Jacory Croskey-Merritt|R|0|0|;B|Jakobi Meyers|W|4.4|10.77|;W|Germie Bernard|W|8|10.95|;T|Pat Freiermuth|T|11.6|8.57|;B|Jordan Love|Q|21.52|17.71|;B|DeMario Douglas|W|16.6|11.21|;D|Jaguars D/ST|D|19|7.52|
+Ender~136.08~R|Jahmyr Gibbs|R|26.8|25.68|;B|Nico Collins|W||0|;W|Luther Burden III|W|18.6|13.78|;F|Dalton Kincaid|T|18.6|9.01|;I|RJ Harvey|R|0|0|;B|Caleb Williams|Q|13.98|15.93|;B|Carnell Tate|W|0|0|;D|Vikings D/ST|D|6|5.84|;F|Rachaad White|R|14|12.66|;B|Deebo Samuel Sr.|W||0|;T|Hunter Henry|T|6|10.47|;B|Chris Olave|W||0|;R|Bijan Robinson|R|7.6|20.81|;Q|Jayden Daniels|Q|14.98|23.47|;W|Antonio Williams|W|10.4|8.25|;F|Ryan Flournoy|W|13.1|9.2|
+Dean~135.38~R|Chase Brown|R|16.1|17.45|;F|Puka Nacua|W|25|23.68|;B|Travis Etienne Jr.|R||0|;W|Josh Downs|W|12.3|8.44|;I|Jadarian Price|R|5.7|7.88|;B|George Kittle|T||0|;Q|Matthew Stafford|Q|8.28|17.57|;W|Matthew Golden|W|20.9|15.59|;T|Dallas Goedert|T|7.2|11.16|;B|Emanuel Wilson|R|0|7.04|;D|Steelers D/ST|D|16|8.03|;B|Courtland Sutton|W|9.3|9.69|;F|KC Concepcion|W|6.7|10.38|;R|Blake Corum|R|13.3|11.83|;B|C.J. Stroud|Q||0|;F|Jalen Coker|W|9.6|15.01|
+Deeny~115.6~W|George Pickens|W|6.8|14.34|;F|Christian Watson|W|19.3|15.02|;B|Malik Nabers|W||0|;F|Omarion Hampton|R|4.7|8.37|;B|Isaiah Likely|T||0|;F|Jaylen Waddle|W|14.9|11.12|;R|Javonte Williams|R|6.7|20.94|;D|Rams D/ST|D|9|8.01|;B|Kenny Gainwell|R|16|7.87|;B|Woody Marks|R||0|;I|Tank Bigsby|R|0|0|;B|Juwan Johnson|T||0|;Q|Trevor Lawrence|Q|19.4|20.92|;R|Jaylen Warren|R|23.3|16.51|;W|Caleb Douglas|W|8.3|9.23|;T|Chig Okonkwo|T|3.2|8.39|
+Austin~90.26~T|Trey McBride|T|20.2|18.11|;W|CeeDee Lamb|W|12.8|20.81|;W|Zay Flowers|W|0|21.08|;B|TreVeyon Henderson|R|0|0|;F|Sam LaPorta|T|6.5|10.87|;R|Aaron Jones Sr.|R|6|10.64|;I|Romeo Doubs|W|0|0|;B|Alvin Kamara|R||0|;B|Jared Goff|Q|9.04|16.63|;F|Keenan Allen|W|13.7|9.24|;B|Brian Robinson Jr.|R|0|0|;D|Chiefs D/ST|D|0|5.21|;F|Kyle Pitts Sr.|T|2.6|10.34|;Q|Bryce Young|Q|10.36|17.49|;B|Breece Hall|R|0|0|;R|James Cook III|R|18.1|19.59|
+Schneider~95.6~R|Saquon Barkley|R|12.4|14.37|;B|Christian McCaffrey|R||0|;I|Emeka Egbuka|W|0|0|;W|Tetairoa McMillan|W|11.8|16.14|;W|Drake London|W|1.8|18.73|;B|DeVonta Smith|W|0|0|;B|Cam Skattebo|R||0|;T|Tucker Kraft|T|17.3|10.94|;B|Brock Purdy|Q||0|;B|Kaelon Black|R||0|;R|Jordan Mason|R|2|9.77|;Q|Kyler Murray|Q|19.9|17.74|;F|Chris Godwin Jr.|W|0|10.76|;F|Makai Lemon|W|11.7|10.35|;F|Wan'Dale Robinson|W|15.7|10.04|;D|Browns D/ST|D|3|6.87|
+Jorge~110.2~B|A.J. Brown|W|0|0|;W|Justin Jefferson|W|14.3|18.5|;R|Bucky Irving|R|23|17.72|;F|Tyler Warren|T|5.8|11.49|;W|Stefon Diggs|W|12.8|12.8|;I|Mike Evans|W||0|;R|Chuba Hubbard|R|24.9|15.78|;B|Patrick Mahomes|Q|27.44|14.66|;B|Devaughn Vele|W||0|;F|Tre Tucker|W|0|11.12|;T|T.J. Hockenson|T|15.8|11.34|;D|Seahawks D/ST|D|2|6.34|;F|Jordan Addison|W|11.6|9.97|;Q|Lamar Jackson|Q|0|22.98|;B|Devin Singletary|R||0|;B|Samaje Perine|R|2.9|7.54|
+AGz~123.06~W|Amon-Ra St. Brown|W|12.6|18.44|;R|Jonathan Taylor|R|6.7|16.13|;Q|Josh Allen|Q|26.56|24.4|;F|Bhayshul Tuten|R|31.9|15.08|;W|Garrett Wilson|W|14.3|14.5|;F|Jeremiyah Love|R|2.3|11.87|;B|Tony Pollard|R|30.7|15.72|;B|Michael Wilson|W|28.8|12.94|;R|Ollie Gordon II|R|6.9|14.68|;B|Zach Charbonnet|R|5.9|10.62|;F|Ja'Kobi Lane|W|2.3|8.05|;B|Seth McGowan|R|2.9|3.68|;T|Brenton Strange|T|7.5|9.84|;D|Commanders D/ST|D|12|7.14|;B|Dylan Sampson|R|12.9|6.83|
+Rosen~133.1~R|Ashton Jeanty|R|10.3|17.15|;W|Jaxon Smith-Njigba|W|25.8|22.99|;F|Ladd McConkey|W|12.6|10.59|;F|DJ Moore|W|16.6|14.05|;Q|Dak Prescott|Q|19.8|20.15|;R|D'Andre Swift|R|27.9|14.97|;W|Parker Washington|W|3.6|16.51|;B|Harold Fannin Jr.|T|25.4|9|;B|J.K. Dobbins|R|1.3|9.19|;I|Kyle Monangai|R|0|0|;B|Denzel Boston|W|9.7|11.71|;F|Omar Cooper Jr.|W|0|10.78|;T|Colston Loveland|T|11.5|11.93|;D|Bengals D/ST|D|5|6.45|;B|Justin Herbert|Q|7.78|11.21|;B|Lions D/ST|D|6|6.5|
+Kenny~203.66~Q|Drake Maye|Q|22.46|22.84|;T|Brock Bowers|T|28.2|16.67|;B|Davante Adams|W|0|0|;R|Kenneth Walker III|R|12.4|20.6|;W|Rashee Rice|W|18.3|12.99|;W|Tee Higgins|W|39.5|16.02|;F|Quinshon Judkins|R|6.9|11.47|;B|David Montgomery|R||0|;B|Marvin Harrison Jr.|W||0|;B|Travis Kelce|T|11.7|9.47|;D|Patriots D/ST|D|7|6.6|;I|Jordyn Tyson|W||0|;F|Jonah Coleman|R|20.4|9.49|;F|Braelon Allen|R|25.3|18.11|;B|Tyreek Hill|W|||;R|Josh Jacobs|R|23.2|15.49|
+#9
+Ender~134.66~R|Jahmyr Gibbs|R|13.4|27.64|;W|Nico Collins|W|15.5|14.2|;F|Luther Burden III|W|20.7|14.28|;T|Dalton Kincaid|T|5.8|8.72|;B|Caleb Williams|Q|12.76|17.27|;I|Carnell Tate|W||0|;B|Vikings D/ST|D|6|6.06|;F|Rachaad White|R|6.9|12.16|;W|Chris Olave|W|16.8|14.48|;R|Bijan Robinson|R|28.7|20.57|;Q|Jayden Daniels|Q|14.56|20.42|;B|Antonio Williams|W|5.5|10.26|;F|Ryan Flournoy|W|7.3|12.63|;D|Saints D/ST|D|5|6.72|;B|Caleb Douglas|W|13|9.58|;B|Corey Kiner|R|11.5|5.64|
+Deeny~135.48~B|George Pickens|W|0|0|;F|Christian Watson|W|32.1|16.34|;W|Malik Nabers|W|9.3|17.65|;B|Omarion Hampton|R|6|8.99|;T|Isaiah Likely|T|16.3|12.96|;W|Jaylen Waddle|W|3.2|11.64|;R|Javonte Williams|R|24.4|18.03|;D|Rams D/ST|D|11|6.32|;F|Kenny Gainwell|R|10.6|8.45|;F|Woody Marks|R|8.4|15.09|;I|Tank Bigsby|R|0|0|;B|Juwan Johnson|T|11.4|7.22|;Q|Trevor Lawrence|Q|13.58|20.67|;B|Jaylen Warren|R||0|;R|Tyler Allgeier|R|6.6|13.64|;B|Malachi Fields|W|7|8.54|
+Schneider~122.58~R|Saquon Barkley|R|8.2|12.88|;R|Christian McCaffrey|R|22.7|22.51|;F|Emeka Egbuka|W|6.9|11.76|;W|Tetairoa McMillan|W|15.6|13.95|;W|Drake London|W|11.8|17.15|;I|DeVonta Smith|W|0|0|;B|Cam Skattebo|R|0|0|;T|Tucker Kraft|T|1.9|10.9|;Q|Brock Purdy|Q|25.28|22.98|;B|Kaelon Black|R|7|11|;B|Jordan Mason|R|6.2|8.23|;F|Makai Lemon|W|12.1|10.47|;F|Malik Washington|W|4.1|9.96|;D|Bears D/ST|D|14|7.41|;B|Elijah Mitchell|R|5.6|8.86|;B|Greg Dulcich|T|3.4|8.84|
+Lande~143.82~R|Derrick Henry|R|5.58|14.59|;R|Kyren Williams|R|9.1|17.32|;W|Ja'Marr Chase|W|33.5|23.22|;F|Rome Odunze|W|16|10.27|;Q|Joe Burrow|Q|29.54|22.03|;B|DK Metcalf|W||0|;F|Rhamondre Stevenson|R|14.8|15.2|;F|Jameson Williams|W|5|14.41|;B|Rico Dowdle|R||0|;I|Jacory Croskey-Merritt|R|0|0|;B|Jakobi Meyers|W|10.5|10.72|;B|Germie Bernard|W||0|;B|Jordan Love|Q|38.18|17.87|;W|DeMario Douglas|W|17.2|11.27|;D|Jaguars D/ST|D|10|8.36|;T|Mike Gesicki|T|3.1|8.02|
+AGz~100.76~W|Amon-Ra St. Brown|W|16.6|21.36|;R|Jonathan Taylor|R|9.4|20.34|;Q|Josh Allen|Q|12.86|20.48|;R|Bhayshul Tuten|R|8.9|16|;B|Garrett Wilson|W|0|0|;I|Jeremiyah Love|R|0|0|;B|Tony Pollard|R||0|;W|Michael Wilson|W|12|13.45|;F|Ollie Gordon II|R|7.4|17.03|;F|Zach Charbonnet|R|9.6|11.02|;B|Seth McGowan|R|11.2|4.83|;T|Brenton Strange|T|4.2|9.33|;F|Dylan Sampson|R|7.8|8.98|;B|Chris Rodriguez Jr.|R|11.2|5.78|;D|Giants D/ST|D|12|7.69|;B|Chris Godwin Jr.|W|4.8|8.24|
+Dean~138.72~R|Chase Brown|R|10.5|17.14|;F|Puka Nacua|W|37|25.16|;I|Travis Etienne Jr.|R|0|0|;W|Josh Downs|W|5.4|8.69|;B|Jadarian Price|R|11.8|11.05|;T|George Kittle|T|9.8|16.71|;Q|Matthew Stafford|Q|11.22|17.52|;W|Matthew Golden|W|34.4|17.96|;B|Dallas Goedert|T|10|8.77|;B|Steelers D/ST|D||0|;B|KC Concepcion|W|18.8|11.37|;R|Blake Corum|R|11.8|10.06|;B|C.J. Stroud|Q|37.36|17.47|;F|Jalen Coker|W|6.6|12.32|;F|Adonai Mitchell|W|0|11.68|;D|Texans D/ST|D|12|8.03|
+Kenny~141.16~Q|Drake Maye|Q|18.26|21.52|;T|Brock Bowers|T|24.3|18.81|;I|Davante Adams|W|0|0|;R|Kenneth Walker III|R|38.3|23.87|;W|Rashee Rice|W|9.9|14.29|;W|Tee Higgins|W|20.2|17.06|;F|Quinshon Judkins|R|5.5|14.61|;B|David Montgomery|R|0|0|;B|Marvin Harrison Jr.|W|4|7.57|;B|Travis Kelce|T|17.3|10.81|;D|Patriots D/ST|D|0|6.13|;B|Jordyn Tyson|W|5|5.94|;F|Jonah Coleman|R|18.8|14.72|;F|Braelon Allen|R|5.4|9.2|;B|Tyreek Hill|W|||;R|Josh Jacobs|R|0.5|16.91|
+Austin~118~T|Trey McBride|T|12.4|14.56|;W|CeeDee Lamb|W|35.5|22.08|;W|Zay Flowers|W|5.3|13.92|;B|TreVeyon Henderson|R|0|0|;F|Sam LaPorta|T|7.2|12.25|;B|Aaron Jones Sr.|R|3.1|8.48|;I|Romeo Doubs|W|0|0|;B|Alvin Kamara|R|7.9|12.5|;Q|Jared Goff|Q|5.3|20.22|;F|Keenan Allen|W|6.6|10.32|;D|Chiefs D/ST|D|10|6.5|;F|Kyle Pitts Sr.|T|5.3|10.26|;B|Bryce Young|Q|20.34|16.3|;R|Breece Hall|R|11.7|11.11|;R|James Cook III|R|18.7|19.51|;B|Mike Washington Jr.|R|-0.3|7.06|
+Rosen~95.6~R|Ashton Jeanty|R|7|15.05|;W|Jaxon Smith-Njigba|W|12.1|23.38|;F|Ladd McConkey|W|0|11.06|;F|DJ Moore|W|6.6|12.87|;Q|Dak Prescott|Q|21.5|19.7|;R|D'Andre Swift|R|3.1|19.16|;W|Parker Washington|W|14.1|12.84|;B|Harold Fannin Jr.|T|12.2|11.76|;B|J.K. Dobbins|R|3.2|8.37|;I|Kyle Monangai|R|0|0|;B|Denzel Boston|W|15.8|12.83|;F|Omar Cooper Jr.|W|13.8|11.34|;T|Colston Loveland|T|9.4|12.31|;D|Lions D/ST|D|8|6.59|;B|Packers D/ST|D|12|6.2|;B|Khalil Shakir|W|9.8|9.28|
+Jorge~108.88~B|A.J. Brown|W|0|0|;W|Justin Jefferson|W|8.8|18.95|;R|Bucky Irving|R|28.5|16.2|;F|Tyler Warren|T|8.4|12.03|;W|Stefon Diggs|W|8.1|12.83|;B|Mike Evans|W|0|0|;R|Chuba Hubbard|R|13.6|18.51|;Q|Patrick Mahomes|Q|16.48|18.79|;B|Tre Tucker|W|9.5|9.58|;T|T.J. Hockenson|T|7.3|10.8|;D|Seahawks D/ST|D|7|7.72|;F|Jordan Addison|W|4.8|11.21|;I|Lamar Jackson|Q|0|0|;F|Devin Singletary|R|5.9|13.65|;B|Emmett Johnson|R|9.4|7.55|;B|Deebo Samuel Sr.|W|0|0|
+#10
+Schneider~165.86~B|Saquon Barkley|R||0|;R|Christian McCaffrey|R|48.3|22.32|;B|Emeka Egbuka|W||0|;W|Tetairoa McMillan|W|6.5|16.56|;W|Drake London|W|18.9|15.45|;I|DeVonta Smith|W||0|;R|Cam Skattebo|R|27.2|11.94|;T|Tucker Kraft|T|2.9|9.47|;Q|Brock Purdy|Q|33.66|21.46|;B|Kaelon Black|R|14.6|7.76|;F|Jordan Mason|R|5.9|9.46|;B|Makai Lemon|W||0|;B|Elijah Mitchell|R||0|;D|Bills D/ST|D|11|6.68|;F|Khalil Shakir|W|7.5|10.34|;F|Wan'Dale Robinson|W|4|10.5|
+Ender~162.36~R|Jahmyr Gibbs|R|46.2|24.71|;W|Nico Collins|W|24.4|14.04|;B|Luther Burden III|W||0|;F|Dalton Kincaid|T|7.8|8.97|;B|Caleb Williams|Q||0|;I|Carnell Tate|W|0|0|;D|Vikings D/ST|D|19|6.26|;F|Rachaad White|R|6.2|11.09|;W|Chris Olave|W|6|16.34|;R|Bijan Robinson|R|17.7|19.4|;Q|Jayden Daniels|Q|20.76|18.17|;B|Antonio Williams|W|12.2|7.89|;F|Caleb Douglas|W|10.1|8.89|;B|Corey Kiner|R|2.5|6.98|;T|Hunter Henry|T|4.2|8.84|;B|Broncos D/ST|D||0|
+Deeny~160.38~F|George Pickens|W|45.5|12.53|;W|Christian Watson|W|6.7|16.25|;W|Malik Nabers|W|7.4|16.59|;B|Omarion Hampton|R|19.5|8.11|;T|Isaiah Likely|T|29.7|12.42|;B|Jaylen Waddle|W||0|;R|Javonte Williams|R|7.7|15.19|;D|Rams D/ST|D|13|8.38|;B|Kenny Gainwell|R||0|;B|Woody Marks|R|7.5|14.72|;I|Tank Bigsby|R||0|;Q|Trevor Lawrence|Q|28.78|22.15|;R|Jaylen Warren|R|9.1|16.1|;F|Tyler Allgeier|R|1.4|8.96|;F|Konata Mumpfield|W|11.1|8.97|;B|Kaleb Johnson|R|4.2|6.67|
+AGz~162.94~W|Amon-Ra St. Brown|W|25.8|21.16|;R|Jonathan Taylor|R|12.3|18.45|;Q|Josh Allen|Q|22.34|24.97|;R|Bhayshul Tuten|R|20.3|18|;W|Garrett Wilson|W|17.6|13.01|;I|Jeremiyah Love|R|0|0|;F|Tony Pollard|R|23.9|14|;F|Ollie Gordon II|R|15.5|16.53|;F|Zach Charbonnet|R|9.4|14.99|;B|Seth McGowan|R|13.7|5.62|;B|Brenton Strange|T|8.9|9.71|;B|Chris Rodriguez Jr.|R|0.5|7|;B|Mack Hollins|W|9.8|9.43|;T|Michael Mayer|T|3.8|7.26|;D|Colts D/ST|D|12|7.29|;B|Reggie Virgil|W|0|7.28|
+Lande~122.16~R|Derrick Henry|R|19|19.22|;R|Kyren Williams|R|5.2|19.1|;F|Ja'Marr Chase|W|38.1|23.81|;B|Rome Odunze|W||0|;Q|Joe Burrow|Q|37.16|19.88|;B|DK Metcalf|W|15.4|10.8|;B|Rhamondre Stevenson|R|1.5|13.67|;F|Jameson Williams|W|9|12.39|;B|Rico Dowdle|R|5.4|9.93|;I|Jacory Croskey-Merritt|R|0|0|;F|Jakobi Meyers|W|6.4|11.78|;W|Germie Bernard|W|1|11.08|;B|Jordan Love|Q|10.8|16.72|;W|DeMario Douglas|W|1.4|10.18|;D|Jaguars D/ST|D|3|6.43|;T|Mike Gesicki|T|1.9|7.65|
+Kenny~84.72~Q|Drake Maye|Q|3.02|22.76|;T|Brock Bowers|T|3.8|15.83|;I|Davante Adams|W|0|0|;B|Kenneth Walker III|R|0|0|;W|Rashee Rice|W|13.2|13.66|;W|Tee Higgins|W|11.6|16.7|;R|Quinshon Judkins|R|16.1|12.1|;B|David Montgomery|R|0|0|;B|Marvin Harrison Jr.|W|0|0|;F|Travis Kelce|T|5|11.82|;D|Patriots D/ST|D|3|5.32|;F|Jordyn Tyson|W|19|8.66|;B|Jonah Coleman|R||0|;R|Braelon Allen|R|5.6|7.98|;B|Josh Jacobs|R|0|0|;F|Darren Waller|T|4.4|8.56|
+Dean~129.86~R|Chase Brown|R|28.3|13.72|;I|Puka Nacua|W|0|0|;B|Travis Etienne Jr.|R|6.4|10.69|;B|Josh Downs|W|15.3|10.56|;F|Jadarian Price|R|11.4|12.15|;T|George Kittle|T|13.4|15.84|;Q|Matthew Stafford|Q|19.76|17.53|;W|Matthew Golden|W|12|17.83|;B|Steelers D/ST|D|-2|6.67|;F|KC Concepcion|W|11.7|10.83|;R|Blake Corum|R|22.9|11.89|;B|C.J. Stroud|Q|20.44|18.86|;W|Jalen Coker|W|0.3|11.52|;B|Adonai Mitchell|W|8.9|10.56|;D|Texans D/ST|D|6|7.4|;F|Tutu Atwell|W|4.1|9.04|
+Rosen~145.22~R|Ashton Jeanty|R|10.4|13.77|;W|Jaxon Smith-Njigba|W|33.1|23.18|;B|Ladd McConkey|W|0|0|;F|DJ Moore|W|19.4|13.73|;Q|Dak Prescott|Q|36.42|17.06|;B|D'Andre Swift|R||0|;W|Parker Washington|W|30.2|14.85|;B|J.K. Dobbins|R||0|;I|Kyle Monangai|R||0|;F|Denzel Boston|W|2.6|13.05|;F|Omar Cooper Jr.|W|0|9.6|;B|Colston Loveland|T||0|;B|Lions D/ST|D|10|6.73|;D|Packers D/ST|D|4|6.32|;R|Audric Estime|R|2.1|5.03|;T|Kyle Pitts Sr.|T|7|9.27|
+Austin~127.32~T|Trey McBride|T|8.7|14.43|;W|CeeDee Lamb|W|20.2|21.67|;W|Zay Flowers|W|11.4|15.16|;B|TreVeyon Henderson|R|0|0|;F|Sam LaPorta|T|2.6|11.62|;B|Aaron Jones Sr.|R|12.5|8.71|;I|Romeo Doubs|W|0|0|;F|Alvin Kamara|R|16.4|8.16|;Q|Jared Goff|Q|22.42|18.08|;B|Keenan Allen|W|11.1|8.78|;B|Bryce Young|Q|8.1|19.61|;R|Breece Hall|R|14.8|12.46|;R|James Cook III|R|23.7|21.55|;F|Tank Dell|W|5.1|10.36|;D|Ravens D/ST|D|2|8.13|;B|Dylan Sampson|R|7.7|9.01|
+Jorge~203.52~F|A.J. Brown|W|4.7|12.87|;W|Justin Jefferson|W|16.4|19.58|;B|Bucky Irving|R||0|;T|Tyler Warren|T|2.4|10.74|;W|Stefon Diggs|W|20.3|10.42|;I|Mike Evans|W|0|0|;R|Chuba Hubbard|R|34.2|20.73|;Q|Patrick Mahomes|Q|37.42|19.15|;B|Tre Tucker|W|1.9|8.55|;B|T.J. Hockenson|T|0|0|;D|Seahawks D/ST|D|9|7.03|;B|Jordan Addison|W|0|0|;R|Emmett Johnson|R|37.1|18.85|;F|Deebo Samuel Sr.|W|25.9|11.85|;B|Tyler Shough|Q|9.98|17.93|;F|Harold Fannin Jr.|T|16.1|10.25|
+#11
+Ender~127.46~R|Jahmyr Gibbs|R|27.8|22.79|;W|Nico Collins|W|14.8|16.18|;F|Luther Burden III|W|3.3|15.55|;I|Dalton Kincaid|T|0|0|;B|Caleb Williams|Q|14.34|19.63|;F|Carnell Tate|W|13.8|13.51|;B|Vikings D/ST|D|0|6.11|;B|Rachaad White|R|0|7.8|;W|Chris Olave|W|21.2|14.67|;B|Bijan Robinson|R||0|;Q|Jayden Daniels|Q|17.06|20.2|;F|Caleb Douglas|W|5|9.93|;D|Broncos D/ST|D|13|7.08|;R|Bam Knight|R|5.5|7.51|;T|Kenyon Sadiq|T|6|4.6|;B|Denzel Boston|W||0|
+AGz~86.56~W|Amon-Ra St. Brown|W|14.7|18.39|;R|Jonathan Taylor|R|6.7|17.17|;Q|Josh Allen|Q|14.16|23.97|;F|Bhayshul Tuten|R|8.3|17.57|;W|Garrett Wilson|W|6.9|14.54|;I|Jeremiyah Love|R|0|0|;F|Tony Pollard|R|13|21.7|;R|Ollie Gordon II|R|8.7|14.35|;B|Zach Charbonnet|R||0|;B|Seth McGowan|R|1.8|5.44|;B|Brenton Strange|T|4.6|8.09|;B|Chris Rodriguez Jr.|R|5.1|5.94|;T|Michael Mayer|T|1.4|8.98|;F|Elic Ayomanor|W|5.7|9.54|;D|Panthers D/ST|D|7|6.07|;B|Dawson Knox|T|5.1|7.39|
+Kenny~148~B|Brock Bowers|T|0|0|;I|Davante Adams|W||0|;B|Kenneth Walker III|R|0|0|;W|Rashee Rice|W|11.3|13.06|;W|Tee Higgins|W|12.3|17.27|;B|Quinshon Judkins|R||0|;F|David Montgomery|R|17.4|14.11|;B|Marvin Harrison Jr.|W|0|0|;T|Travis Kelce|T|25.4|11.59|;F|Jordyn Tyson|W|2|12.06|;R|Jonah Coleman|R|36.9|19.9|;R|Braelon Allen|R|9.4|7.84|;B|Josh Jacobs|R||0|;Q|Bo Nix|Q|11.5|21.35|;D|Bears D/ST|D|15|6.87|;F|Keenan Allen|W|6.8|7.76|
+Schneider~116.8~F|Saquon Barkley|R|13.5|12.37|;R|Christian McCaffrey|R|14.2|20.28|;W|Emeka Egbuka|W|3.8|11.15|;W|Tetairoa McMillan|W|19.1|14.3|;B|Drake London|W||0|;F|DeVonta Smith|W|9.1|13.74|;R|Cam Skattebo|R|5.8|14.91|;B|Tucker Kraft|T||0|;Q|Brock Purdy|Q|22.2|18.2|;B|Kaelon Black|R|2.5|6.56|;B|Jordan Mason|R|4.7|8.77|;D|Bills D/ST|D|7|7.56|;F|Khalil Shakir|W|17.3|10.21|;T|Dallas Goedert|T|4.8|8.32|;B|Commanders D/ST|D|3|5.82|
+Rosen~168.3~R|Ashton Jeanty|R|27.9|14.32|;B|Jaxon Smith-Njigba|W||0|;F|Ladd McConkey|W|20.7|10.97|;W|DJ Moore|W|23.1|14.13|;Q|Dak Prescott|Q|37.9|22.67|;R|D'Andre Swift|R|11.9|17.21|;W|Parker Washington|W|20.3|15.83|;F|J.K. Dobbins|R|0|8.67|;B|Kyle Monangai|R|1.8|9.06|;T|Colston Loveland|T|11.9|12.9|;D|Lions D/ST|D|4|6.6|;B|Packers D/ST|D||0|;B|Emari Demercado|R|4.9|8.41|;F|Chig Okonkwo|T|10.6|10.22|;B|Tre' Harris|W|4.8|7.11|
+Deeny~127.84~F|George Pickens|W|25.8|16.12|;B|Christian Watson|W||0|;W|Malik Nabers|W|18.5|16.73|;F|Omarion Hampton|R|10.3|13.95|;T|Isaiah Likely|T|4.5|13.37|;W|Jaylen Waddle|W|9.1|12.79|;R|Javonte Williams|R|24.1|20.24|;B|Rams D/ST|D||0|;F|Kenny Gainwell|R|9.9|8.95|;B|Woody Marks|R|0|0|;I|Tank Bigsby|R|0|0|;Q|Trevor Lawrence|Q|14.74|20.05|;R|Jaylen Warren|R|4.9|16.23|;B|Tyler Allgeier|R|2.3|7.26|;B|Konata Mumpfield|W||0|;D|Jets D/ST|D|6|7.51|
+Jorge~144.86~B|A.J. Brown|W||0|;W|Justin Jefferson|W|13.7|20.77|;R|Bucky Irving|R|19|18.04|;T|Tyler Warren|T|3.2|8.72|;W|Stefon Diggs|W|8.5|13.18|;B|Mike Evans|W|24.9|11.77|;R|Chuba Hubbard|R|28|21.39|;Q|Patrick Mahomes|Q|26.96|22.49|;F|T.J. Hockenson|T|11.5|11.83|;B|Seahawks D/ST|D||0|;I|Jordan Addison|W|0|0|;F|Emmett Johnson|R|26.3|20.84|;F|Deebo Samuel Sr.|W|7.7|10.44|;B|Harold Fannin Jr.|T||0|;B|Ryan Flournoy|W|2.1|9.73|;D|Buccaneers D/ST|D|0|5.75|
+Lande~104.4~R|Derrick Henry|R|19.1|15.01|;B|Kyren Williams|R||0|;F|Ja'Marr Chase|W|8.1|26.33|;W|Rome Odunze|W|8.5|11.73|;Q|Joe Burrow|Q|21.9|23.88|;W|DK Metcalf|W|1.2|11.3|;B|Rhamondre Stevenson|R||0|;F|Jameson Williams|W|19.3|11.43|;R|Rico Dowdle|R|7.4|9.29|;I|Jacory Croskey-Merritt|R|15.7|7.72|;F|Jakobi Meyers|W|12.5|11.06|;B|Jordan Love|Q||0|;B|DeMario Douglas|W||0|;D|Jaguars D/ST|D|3|7.76|;T|Mark Andrews|T|3.4|7.72|;B|Xavier Hutchinson|W|3.3|10.9|
+Austin~136.46~T|Trey McBride|T|14.8|13.4|;W|CeeDee Lamb|W|32.2|23.29|;F|Zay Flowers|W|16.4|14.63|;F|Sam LaPorta|T|9.2|9.64|;B|Aaron Jones Sr.|R|11.3|8.52|;I|Romeo Doubs|W||0|;B|Alvin Kamara|R|7.2|9.37|;B|Jared Goff|Q|20.36|15.32|;Q|Bryce Young|Q|15.96|17.98|;R|Breece Hall|R|19|13.42|;R|James Cook III|R|17.2|22.11|;W|Tank Dell|W|5.7|10.57|;B|Dylan Sampson|R||0|;F|Courtland Sutton|W|0|10.46|;D|Chiefs D/ST|D|6|7.29|;B|Justice Hill|R|17.6|8.41|
+Dean~103.96~R|Chase Brown|R|8.6|15.85|;I|Puka Nacua|W||0|;R|Travis Etienne Jr.|R|7.6|12.1|;W|Josh Downs|W|9.9|9.24|;B|Jadarian Price|R||0|;T|George Kittle|T|18.4|13.41|;B|Matthew Stafford|Q||0|;B|Matthew Golden|W||0|;B|KC Concepcion|W||0|;B|Blake Corum|R||0|;Q|C.J. Stroud|Q|20.46|22.63|;W|Jalen Coker|W|8.7|8.91|;F|Adonai Mitchell|W|5|10.96|;D|Texans D/ST|D|12|7.24|;F|Pat Bryant|W|6.2|8.05|;F|Malik Washington|W|7.1|7.72|
+#12
+Kenny~67.76~B|Brock Bowers|T|0|0|;I|Davante Adams|W|0|0|;B|Kenneth Walker III|R|0|0|;W|Rashee Rice|W|3.9|11.08|;B|Tee Higgins|W|0|0|;F|Quinshon Judkins|R|8.6|16.1|;R|David Montgomery|R|6.9|11.54|;B|Marvin Harrison Jr.|W|16.3|8.29|;T|Travis Kelce|T|11.1|11.58|;W|Jordyn Tyson|W|6.8|10.11|;R|Jonah Coleman|R|15.2|16.34|;F|Braelon Allen|R|8.4|8.48|;B|Josh Jacobs|R|0|0|;Q|Bo Nix|Q|1.46|13.08|;D|Bears D/ST|D|2|5.77|;F|Tre Tucker|W|3.4|8.38|
+Ender~186.3~R|Jahmyr Gibbs|R|52.2|27.27|;F|Nico Collins|W|18.2|15.64|;W|Luther Burden III|W|7.5|13.38|;B|Dalton Kincaid|T|3.3|8.3|;B|Caleb Williams|Q|27.3|16.43|;F|Carnell Tate|W|24.1|12.05|;D|Vikings D/ST|D|18|7|;W|Chris Olave|W|21.9|14.33|;R|Bijan Robinson|R|28.3|18.68|;Q|Jayden Daniels|Q|7.1|22.6|;F|Caleb Douglas|W|7.9|10.8|;B|Broncos D/ST|D|6|6.73|;B|Denzel Boston|W|0|0|;I|RJ Harvey|R|0|0|;T|Pat Freiermuth|T|1.1|7.42|;B|Samaje Perine|R|6.4|8.96|
+AGz~161.24~W|Amon-Ra St. Brown|W|23.6|18.55|;R|Jonathan Taylor|R|34.9|14.61|;B|Josh Allen|Q|3.54|18.61|;B|Bhayshul Tuten|R|0|0|;W|Garrett Wilson|W|11.4|14.67|;I|Jeremiyah Love|R|0|0|;F|Tony Pollard|R|14.2|14.76|;R|Ollie Gordon II|R|18.3|14.49|;F|Zach Charbonnet|R|10|11.86|;T|Brenton Strange|T|10.8|9.44|;F|Chris Rodriguez Jr.|R|21.8|16.33|;B|Michael Mayer|T|18.3|7.59|;B|Dawson Knox|T|0|4.36|;D|Giants D/ST|D|7|7.1|;B|Mack Hollins|W|12.2|8.37|;Q|Kirk Cousins|Q|9.24|18.03|
+Rosen~126.84~R|Ashton Jeanty|R|13.8|15.99|;F|Jaxon Smith-Njigba|W|28.8|22.01|;W|Ladd McConkey|W|5.8|11.98|;W|DJ Moore|W|3.5|12.72|;Q|Dak Prescott|Q|25.54|20.14|;R|D'Andre Swift|R|29.2|14.39|;I|Parker Washington|W|0|0|;B|Kyle Monangai|R|15.9|7.97|;T|Colston Loveland|T|-0.5|10.63|;D|Lions D/ST|D|5|6.19|;B|Packers D/ST|D|3|5.62|;F|Chig Okonkwo|T|6.8|9.51|;B|Tre' Harris|W|11.7|6.57|;F|Chimere Dike|W|8.9|7.37|;B|Greg Dulcich|T|17.8|7.54|;B|Hunter Henry|T|8.8|7.16|
+Schneider~163.62~F|Saquon Barkley|R|0.7|14.77|;R|Christian McCaffrey|R|19.1|18.38|;F|Emeka Egbuka|W|20.4|10.54|;W|Tetairoa McMillan|W|13.7|13.81|;W|Drake London|W|18.8|14.83|;F|DeVonta Smith|W|47|14.74|;R|Cam Skattebo|R|7.3|18.01|;T|Tucker Kraft|T|3.4|8.98|;I|Brock Purdy|Q|0|0|;B|Kaelon Black|R|0.6|6.38|;B|Jordan Mason|R|13.5|11.93|;B|Bills D/ST|D|4|5.31|;B|Khalil Shakir|W|6.3|9.06|;D|Commanders D/ST|D|20|7.7|;B|Ted Hurst III|W|7.6|5.79|;Q|Tyler Shough|Q|13.22|14.08|
+Jorge~169.56~W|Justin Jefferson|W|15.4|20.86|;R|Bucky Irving|R|31.7|21.76|;B|Tyler Warren|T|12.3|7.55|;W|Stefon Diggs|W|13.6|12.86|;F|Mike Evans|W|5.9|13.57|;R|Chuba Hubbard|R|46|18.12|;Q|Patrick Mahomes|Q|7.16|17.85|;F|T.J. Hockenson|T|18.3|11.01|;I|Jordan Addison|W|0|0|;F|Emmett Johnson|R|19.6|18.25|;B|Deebo Samuel Sr.|W|16.9|9.97|;T|Harold Fannin Jr.|T|10.9|11.66|;D|Buccaneers D/ST|D|1|6.69|;B|Antonio Williams|W|7.2|11.75|;B|Deshaun Watson|Q|17.4|19.62|;B|Kimani Vidal|R|6.9|10.14|
+Deeny~134.82~F|George Pickens|W|11.7|15.43|;W|Christian Watson|W|16.5|14.04|;W|Malik Nabers|W|11.7|17.04|;F|Omarion Hampton|R|21.9|14.52|;T|Isaiah Likely|T|4|12.46|;B|Jaylen Waddle|W|10.3|9.98|;R|Javonte Williams|R|35.3|17.62|;D|Rams D/ST|D|10|7.96|;B|Kenny Gainwell|R|6.3|9.33|;B|Woody Marks|R|8.8|8.54|;I|Tank Bigsby|R|0|0|;Q|Trevor Lawrence|Q|16.42|24.12|;R|Jaylen Warren|R|5.6|14.98|;B|Tyler Allgeier|R|16.6|8.47|;B|Konata Mumpfield|W|10.9|8.36|;F|Brian Thomas Jr.|W|1.7|11.96|
+Austin~152.02~F|Trey McBride|T|18.7|14.68|;W|CeeDee Lamb|W|22.4|21.13|;W|Zay Flowers|W|24|15.21|;T|Sam LaPorta|T|14.4|11.04|;B|Aaron Jones Sr.|R|14|10.51|;I|Romeo Doubs|W|0|0|;Q|Jared Goff|Q|17.82|17.72|;B|Bryce Young|Q|22.16|14.67|;R|Breece Hall|R|2.3|14.18|;R|James Cook III|R|21.5|14.83|;B|Tank Dell|W|10.4|10.37|;F|Dylan Sampson|R|6.1|11.62|;B|Courtland Sutton|W|1.4|7.21|;B|Justice Hill|R|14.5|9.47|;D|49ers D/ST|D|14|7.51|;F|Josh Cameron|W|10.8|11.89|
+Lande~149.54~R|Derrick Henry|R|9.6|15.05|;R|Kyren Williams|R|16.5|17.49|;W|Ja'Marr Chase|W|2.5|24.49|;W|Rome Odunze|W|26.7|11.11|;Q|Joe Burrow|Q|19.14|23.41|;B|DK Metcalf|W|12.6|9.71|;F|Rhamondre Stevenson|R|44|13.4|;F|Jameson Williams|W|14|12.66|;B|Rico Dowdle|R|6.4|8.68|;B|Jacory Croskey-Merritt|R|15.7|11.77|;F|Jakobi Meyers|W|12|14.35|;B|Jordan Love|Q|8.62|12.92|;B|DeMario Douglas|W|4|8.96|;D|Jaguars D/ST|D|3|6.73|;T|Mike Gesicki|T|2.1|9.69|
+Dean~140.74~R|Chase Brown|R|4|16.75|;I|Puka Nacua|W|0|0|;B|Travis Etienne Jr.|R|11.9|11.31|;W|Josh Downs|W|2.3|8.22|;B|Jadarian Price|R|4.4|8|;T|George Kittle|T|13.5|12.51|;B|Matthew Stafford|Q|3.6|15.17|;F|Matthew Golden|W|4.9|16.69|;F|KC Concepcion|W|11.3|12.64|;R|Blake Corum|R|30.5|14.54|;Q|C.J. Stroud|Q|26.54|22.15|;W|Jalen Coker|W|30.2|9.16|;F|Adonai Mitchell|W|15.5|11.17|;D|Texans D/ST|D|2|6.81|;B|Pat Bryant|W|8.2|6.43|;B|Malik Washington|W|3.3|8.62|
+#13
+Ender~124~R|Jahmyr Gibbs|R|23.5|29.77|;W|Nico Collins|W|4.5|12.97|;F|Luther Burden III|W|8.5|11.96|;B|Dalton Kincaid|T|14.1|8.16|;B|Caleb Williams|Q|21.16|14.83|;F|Carnell Tate|W|32.7|13.16|;B|Vikings D/ST|D|4|7.01|;W|Chris Olave|W|1.9|14.53|;R|Bijan Robinson|R|15.2|21.94|;Q|Jayden Daniels|Q|0.4|22.31|;B|Caleb Douglas|W|11|9.69|;D|Broncos D/ST|D|7|7.65|;I|RJ Harvey|R|17.6|8.8|;B|Samaje Perine|R|5.7|9.15|;T|Kyle Pitts Sr.|T|7.4|8.6|;F|Keenan Allen|W|22.9|9.91|
+Rosen~83.92~B|Ashton Jeanty|R||0|;F|Jaxon Smith-Njigba|W|5.2|25.82|;W|Ladd McConkey|W|19.2|10.97|;W|DJ Moore|W|7.5|13.89|;Q|Dak Prescott|Q|7.82|17.76|;R|D'Andre Swift|R|3.5|14.28|;B|Parker Washington|W|0|0|;R|Kyle Monangai|R|7.8|8.62|;I|Colston Loveland|T|0|0|;D|Lions D/ST|D|8|6.13|;B|Packers D/ST|D|10|7.32|;F|Chig Okonkwo|T|3.2|9.06|;T|Hunter Henry|T|11.3|6.94|;B|Andrei Iosivas|W|7.5|8.71|;F|Elic Ayomanor|W|10.4|8.45|;B|Joe Milton III|Q|9.8|16.49|
+Jorge~141.5~W|Justin Jefferson|W|44.9|18.99|;R|Bucky Irving|R|20.8|23.29|;B|Tyler Warren|T||0|;W|Stefon Diggs|W|6|13.06|;F|Mike Evans|W|9.4|15.28|;R|Chuba Hubbard|R|13.2|19.99|;Q|Patrick Mahomes|Q|15.2|15.18|;T|T.J. Hockenson|T|10.8|12.19|;F|Jordan Addison|W|6.1|10.75|;B|Emmett Johnson|R|6|7|;I|Deebo Samuel Sr.|W|0|0|;F|Harold Fannin Jr.|T|11.1|9.83|;B|Buccaneers D/ST|D|9|8.06|;D|Bengals D/ST|D|4|7.81|;B|Cam Ward|Q|26.1|15.3|;B|Cooper Kupp|W|2.2|8.19|
+Kenny~118.06~B|Brock Bowers|T||0|;I|Davante Adams|W|0|0|;R|Kenneth Walker III|R|19|18.89|;W|Rashee Rice|W|9.2|10.5|;B|Tee Higgins|W|0|0|;F|Quinshon Judkins|R|10.4|11.88|;F|David Montgomery|R|7.9|9.19|;B|Marvin Harrison Jr.|W|8.8|6.9|;T|Travis Kelce|T|6.4|11.44|;W|Jordyn Tyson|W|5.8|8.56|;F|Jonah Coleman|R|16.3|16.04|;B|Braelon Allen|R||0|;R|Josh Jacobs|R|10.7|13.83|;B|Bo Nix|Q|22.42|15.49|;D|Bears D/ST|D|13|5.65|;Q|Baker Mayfield|Q|19.36|16.94|
+Austin~115.82~T|Trey McBride|T|13.4|15.63|;W|CeeDee Lamb|W|20.9|21.22|;B|Zay Flowers|W||0|;F|Sam LaPorta|T|5.3|10.96|;F|Aaron Jones Sr.|R|16.8|11.14|;I|Romeo Doubs|W|3.9|8.27|;Q|Jared Goff|Q|15.32|19.4|;B|Bryce Young|Q|20.2|15.17|;B|Breece Hall|R||0|;R|James Cook III|R|14.3|19.2|;F|Dylan Sampson|R|10.1|9.22|;B|Justice Hill|R||0|;D|49ers D/ST|D|5|7.11|;W|Josh Cameron|W|3.5|10.39|;R|Devin Singletary|R|11.2|13.06|;B|Tank Dell|W|6.5|7.81|
+AGz~104.38~W|Amon-Ra St. Brown|W|12.1|19.4|;B|Jonathan Taylor|R||0|;Q|Josh Allen|Q|21.68|20.96|;B|Bhayshul Tuten|R|0|0|;B|Garrett Wilson|W||0|;I|Jeremiyah Love|R|0|0|;R|Tony Pollard|R|13.7|17.63|;R|Ollie Gordon II|R|5.6|14.06|;F|Zach Charbonnet|R|28.5|16.74|;B|Brenton Strange|T|0|0|;F|Chris Rodriguez Jr.|R|3.2|13.04|;B|Jerry Jeudy|W|9.2|5.71|;D|Chiefs D/ST|D|6|5.73|;T|Sam Roush|T|0|6.23|;W|Devaughn Vele|W|12|8.23|;F|Simi Fehoko|W|1.6|8.56|
+Dean~138.38~F|Chase Brown|R|10.3|13.51|;I|Puka Nacua|W|0|0|;R|Travis Etienne Jr.|R|15.4|13.36|;W|Josh Downs|W|16.6|7.32|;T|George Kittle|T|14.8|14.29|;B|Matthew Stafford|Q|10.24|12.35|;F|Matthew Golden|W|27.6|16.67|;F|KC Concepcion|W|17.4|9.4|;R|Blake Corum|R|15|15.8|;B|C.J. Stroud|Q|11.82|15.69|;W|Jalen Coker|W|2|11.88|;B|Adonai Mitchell|W||0|;B|Texans D/ST|D|5|6.62|;Q|Sam Darnold|Q|6.28|18.51|;D|Eagles D/ST|D|13|7.32|;B|Emanuel Wilson|R|11.2|8.97|
+Schneider~175.02~R|Saquon Barkley|R|25.8|13.22|;R|Christian McCaffrey|R|24.8|20.45|;W|Emeka Egbuka|W|10.7|11.98|;F|Tetairoa McMillan|W|22.4|14.14|;W|Drake London|W|22.8|16.2|;F|DeVonta Smith|W|16|17.42|;I|Cam Skattebo|R|0|0|;T|Tucker Kraft|T|3.7|9.53|;Q|Brock Purdy|Q|31.32|21.19|;B|Kaelon Black|R|4.1|7.66|;F|Jordan Mason|R|11.5|11.26|;D|Bills D/ST|D|6|7.5|;B|Khalil Shakir|W|20|10.67|;B|Brandon Aiyuk|W|||;B|Kirk Cousins|Q|23.68|15.91|;B|Seahawks D/ST|D|11|5.28|
+Lande~128.54~B|Derrick Henry|R||0|;R|Kyren Williams|R|2.5|16.36|;W|Ja'Marr Chase|W|31.2|21.42|;F|Rome Odunze|W|31.9|11.51|;Q|Joe Burrow|Q|12.24|19.88|;B|DK Metcalf|W|9.9|10|;F|Rhamondre Stevenson|R|15.6|14.76|;F|Jameson Williams|W|3.4|13.08|;B|Rico Dowdle|R|0.3|7.91|;R|Jacory Croskey-Merritt|R|11.9|13.01|;W|Jakobi Meyers|W|17.3|12.76|;B|Jordan Love|Q|25.76|17.3|;B|DeMario Douglas|W|12.6|6.75|;D|Jaguars D/ST|D|1|6.69|;T|Dalton Schultz|T|1.5|7.15|
+Deeny~114.56~F|George Pickens|W|5.3|15.33|;W|Christian Watson|W|22.3|15.19|;W|Malik Nabers|W|4.7|16.01|;F|Omarion Hampton|R|4.9|14.76|;T|Isaiah Likely|T|18.7|11.38|;B|Jaylen Waddle|W|10.6|9.55|;R|Javonte Williams|R|7.6|15.32|;D|Rams D/ST|D|5|6.13|;B|Woody Marks|R|7.9|7.13|;I|Tank Bigsby|R|0|0|;Q|Trevor Lawrence|Q|10.56|17.84|;R|Jaylen Warren|R|11.7|14.42|;F|Tyler Allgeier|R|23.8|13.17|;B|Konata Mumpfield|W|6.3|8.44|;B|Malachi Fields|W|4.4|10.36|;B|Sean Tucker|R|0|7.62|`;
 var WK = {};
 (function(){
  var SLOT={Q:'QB',R:'RB',W:'WR',T:'TE',F:'FLEX',D:'DST',B:'BE',I:'IR',K:'K'}, POS={Q:'QB',R:'RB',W:'WR',T:'TE',D:'DST',K:'K'}, INJ={O:'OUT',D:'DOUBTFUL',Q:'QUESTIONABLE',R:'INJURY_RESERVE',Y:'DAY_TO_DAY'};
@@ -662,7 +908,7 @@ function movesPanel(w){
     if(!adds.length&&!drops.length) return '';
     return '<tr><td>'+esc(t.name)+'</td><td>'+(adds.join(', ')||'–')+'</td><td>'+(drops.join(', ')||'–')+'</td></tr>';
   }).join('');
-  return '<div class="panel" style="margin-top:18px"><div class="ph"><h2>Roster moves</h2><span class="sub">Inferred from weekly lineups</span></div><div class="scroll"><table><thead><tr><th>Team</th><th>Added</th><th>Dropped</th></tr></thead><tbody>'+rows+'</tbody></table></div><div class="note">Adds and drops are compared to the previous week. Trades show up here too, and players who never scored are not tracked. Dates and FAAB are only listed for weeks 6 and 7.</div></div>';
+  return '<div class="panel" style="margin-top:18px"><div class="ph"><h2><b>Roster moves</b>inferred from weekly lineups</h2><span class="sub">Inferred from weekly lineups</span></div><div class="scroll"><table><thead><tr><th>Team</th><th>Added</th><th>Dropped</th></tr></thead><tbody>'+rows+'</tbody></table></div><div class="note">Adds and drops are compared to the previous week. Trades show up here too, and players who never scored are not tracked. Dates and FAAB are only listed for weeks 6 and 7.</div></div>';
 }
 function vComm(){
   var w=asof; if(!w||!WK[w]) return '<div class="panel"><div class="note">No intel for this week yet.</div></div>';
@@ -671,48 +917,50 @@ function vComm(){
   var S=P.filter(function(p){return p.act!==null&&p.proj>0&&p.slot!=='BE'&&p.slot!=='IR';});
   var over=S.slice().sort(function(a,b){return (b.act-b.proj)-(a.act-a.proj);}).slice(0,5), bust=S.slice().sort(function(a,b){return (a.act-a.proj)-(b.act-b.proj);}).slice(0,5);
   function plist(a){ return '<table><tbody>'+a.map(function(p){ var d=p.act-p.proj; return '<tr><td>'+esc(p.name)+'<span class="sub">'+esc(p.team)+'</span></td><td class="n mono">'+f1(p.act)+' <span class="sub">vs '+f1(p.proj)+'</span></td><td class="n mono '+(d>0?'pos':'neg')+'">'+sgn(d)+'</td></tr>'; }).join('')+'</tbody></table>'; }
-  var sb='<div class="panel"><div class="ph"><h2>Week '+w+' matchups</h2><span class="sub">Sorted by margin, closest first. The number in the middle is the margin.</span></div><div class="sbg">'+WK[w].slice().sort(function(x,y){return Math.abs(x[0][1]-x[1][1])-Math.abs(y[0][1]-y[1][1]);}).map(function(m){
+  var SEEN={};
+  var SBT=(function(){ var L=WK[w].map(function(m){ var a=m[0],b=m[1],ad=a[1]>=b[1]; return {win:ad?a[0]:b[0],lose:ad?b[0]:a[0],mg:Math.abs(a[1]-b[1])}; }).sort(function(x,y){return x.mg-y.mg;}); return esc(L[0].win)+' edged '+esc(L[0].lose)+' by '+f1(L[0].mg)+', the closest game of the week'; })();
+  var sb='<div class="panel"><div class="ph"><h2><b>Week '+w+' matchups</b>'+SBT+'</h2><span class="sub">Sorted by margin, closest first. The number in the middle is the margin.</span></div><div class="sbg">'+WK[w].slice().sort(function(x,y){return Math.abs(x[0][1]-x[1][1])-Math.abs(y[0][1]-y[1][1]);}).map(function(m){
     var a=m[0], b=m[1], aw=a[1]>=b[1];
     function side(t,win,right){ var i=names.indexOf(t[0]); var st='<div class="sbt"><span class="tn">'+esc(t[0])+'</span><span class="sc">'+f2(t[1])+'</span></div>'; return '<div class="sbs'+(right?' r':'')+(win?' w':' l')+'">'+(right?st+av(i):av(i)+st)+'</div>'; }
     return '<div class="sbc">'+side(a,aw,false)+'<div class="sbm">'+f1(Math.abs(a[1]-b[1]))+'</div>'+side(b,!aw,true)+'</div>';
   }).join('')+'</div></div>';
-  var h=sb+'<div class="panel" style="margin-top:18px"><div class="ph"><h2>Week '+w+' recaps</h2><span class="sub">ESPN box scores'+(TXW[w]?' and the league transaction log':'')+'. Injury tags show status as of Oct 27.</span></div><div class="mu">';
+  var h=sb+'<div class="panel" style="margin-top:18px"><div class="ph"><h2><b>Week '+w+' recaps</b>the story of each game</h2><span class="sub">ESPN box scores'+(TXW[w]?' and the league transaction log':'')+'.'+(w<=7?' Injury tags show status as of Oct 27.':'')+'</span></div><div class="mu">';
   WK[w].map(function(m,mi){return [m,mi];}).sort(function(x,y){return Math.abs(x[0][0][1]-x[0][1][1])-Math.abs(y[0][0][1]-y[0][1][1]);}).forEach(function(q){ var m=q[0], mi=q[1];
     var a=m[0], b=m[1], win=a[1]>b[1]?a:b, lose=win===a?b:a, margin=win[1]-lose[1];
     var ow=optimal(win[2]), ol=optimal(lose[2]), flip=(ol-lose[1])>margin;
     var left='Bench points left behind: '+esc(win[0])+' '+f1(ow-win[1])+', '+esc(lose[0])+' '+f1(ol-lose[1])+(flip?'. '+esc(lose[0])+' would have won with a better lineup.':'.');
     var st=STORYW[w]?STORYW[w][mi]:autoStory(w,mi,win,lose,margin);
     h+='<div class="card" style="grid-column:1/-1">'
-     +'<div style="padding:10px 14px 4px;font-family:var(--f-display);font-weight:700;font-size:20px">'+esc(st.h)+'</div><p class="p" style="padding:0 14px 8px;color:var(--fg)">'+esc(st.t)+'</p>'+(function(){ var sl=seasonLines(w,[a,b]); return sl.length?'<p class="p" style="padding:0 14px 8px;color:var(--fg)"><b>Season storyline:</b> '+sl.map(esc).join(' ')+'</p>':''; })()+'<div class="ft">Margin '+f2(margin)+' · '+left+'</div></div>';
+     +'<div style="padding:10px 14px 4px;font-family:var(--f-display);font-weight:700;font-size:20px">'+esc(tc(st.h))+'</div><p class="p" style="padding:0 14px 8px;color:var(--fg)">'+esc(st.t)+'</p>'+(function(){ var sl=seasonLines(w,[a,b]).filter(function(x){ var q=x.match(/just scored ([\d.]+) for ([^.]+?)\./); if(!q) return true; var k=q[1]+q[2]; if(SEEN[k]) return false; SEEN[k]=1; return true; }); return sl.length?'<p class="p" style="padding:0 14px 8px;color:var(--fg)"><b>Season storyline</b>'+sl.map(esc).join(' ')+'</p>':''; })()+'<div class="ft">Margin '+f2(margin)+' · '+left+'</div></div>';
   });
   h+='</div></div>';
-  h+='<div class="panel" style="margin-top:18px"><div class="ph"><h2>Biggest overperformers</h2></div>'+plist(over)+'<div class="ph"><h2>Biggest busts</h2></div>'+plist(bust)+'<div class="note">Starters only, measured against ESPN\'s projection. Players who did not play are excluded.</div></div>';
+  h+='<div class="panel" style="margin-top:18px"><div class="ph"><h2><b>Overperformers</b>biggest beats of projection</h2></div>'+plist(over)+'<div class="ph"><h2><b>Busts</b>biggest misses against projection</h2></div>'+plist(bust)+'<div class="note">Starters only, measured against ESPN\'s projection. Players who did not play are excluded.</div></div>';
   if (TXW[w]){
     var rows=TXW[w].map(function(x){
       var f=null; P.forEach(function(p){ if(p.team===x[1]&&p.name===x[2]) f=p; });
       var res=f?(f.slot==='BE'||f.slot==='IR'?'<span class="neg">Benched</span> '+f1(f.act||0)+' pts':'<span class="pos">Started</span> '+f1(f.act||0)+' pts <span class="sub">vs '+f1(f.proj||0)+'</span>'):'<span class="sub">Not on roster</span>';
       return '<tr><td class="mono">'+x[0]+'</td><td>'+esc(x[1])+'</td><td>'+esc(x[2])+'</td><td>'+esc(x[3]||'\u2013')+'</td><td class="n mono">$'+x[4]+'</td><td>'+res+'</td></tr>';
     }).join('');
-    h+='<div class="panel" style="margin-top:18px"><div class="ph"><h2>Waiver wire scorecard</h2></div><div class="scroll"><table><thead><tr><th>Date</th><th>Team</th><th>Added</th><th>Dropped</th><th class="n">FAAB</th><th>Week '+w+'</th></tr></thead><tbody>'+rows+'</tbody></table></div><div class="note">Waiver moves processed in the days before the week\'s games. The box score has no in-game injury timing, so a low score is shown against projection without a cause.</div></div>';
+    h+='<div class="panel" style="margin-top:18px"><div class="ph"><h2><b>Waiver wire</b>how the week\'s pickups scored</h2></div><div class="scroll"><table><thead><tr><th>Date</th><th>Team</th><th>Added</th><th>Dropped</th><th class="n">FAAB</th><th>Week '+w+'</th></tr></thead><tbody>'+rows+'</tbody></table></div><div class="note">Waiver moves processed in the days before the week\'s games. The box score has no in-game injury timing, so a low score is shown against projection without a cause.</div></div>';
   } else {
     h+=movesPanel(w);
   }
   if (TRW[w]){
     function pts(n){ var f=null; P.forEach(function(p){ if(p.name===n) f=p; }); return f?(f.act===null?'n/a':f1(f.act)+(f.slot==='BE'||f.slot==='IR'?' on the bench':'')):'not in a lineup'; }
     var tr=TRW[w].map(function(x){ return '<tr><td class="mono">'+x[0]+'</td><td>'+esc(x[1])+' sent '+x[2].map(function(n){return esc(n)+' <span class="sub">('+pts(n)+')</span>';}).join(', ')+'</td><td>'+esc(x[3])+' sent '+x[4].map(function(n){return esc(n)+' <span class="sub">('+pts(n)+')</span>';}).join(', ')+'</td></tr>'; }).join('');
-    h+='<div class="panel" style="margin-top:18px"><div class="ph"><h2>Trades</h2></div><div class="scroll"><table><thead><tr><th>Date</th><th>Side A</th><th>Side B</th></tr></thead><tbody>'+tr+'</tbody></table></div><div class="note">Points are the player\'s week '+w+' score on his new team.</div></div>';
+    h+='<div class="panel" style="margin-top:18px"><div class="ph"><h2><b>Trades</b>who sent what</h2></div><div class="scroll"><table><thead><tr><th>Date</th><th>Side A</th><th>Side B</th></tr></thead><tbody>'+tr+'</tbody></table></div><div class="note">Points are the player\'s week '+w+' score on his new team.</div></div>';
   }
   return h;
 }
 function vMethod(){
   var W=state.w;
   function S(k,l,min,max,step){ return '<div class="slider"><label for="s_'+k+'">'+l+'</label><input id="s_'+k+'" type="range" min="'+min+'" max="'+max+'" step="'+step+'" value="'+W[k]+'" data-w="'+k+'"><span class="mono" id="v_'+k+'">'+W[k]+'</span></div>'; }
-  return '<div class="panel"><div class="ph"><h2>How the rating works</h2><button class="btn" id="wReset">Reset weights</button></div>'
+  return '<div class="panel"><div class="ph"><h2><b>Method</b>how the rating works</h2><button class="btn" id="wReset">Reset weights</button></div>'
    +'<div class="mth"><div><p class="p" style="padding:0 0 10px">Each team is scored against the other nine on four measures. Every measure is converted to a z-score, so a 10-point scoring edge counts for more than a 1-point edge. The weighted average is rescaled so 50 is the league average and 15 points is one standard deviation.</p>'
    +'<div class="formula">Rating = 50 + 15 \u00d7 \u03a3(weight \u00d7 z) \u00f7 \u03a3 weight<br>All-play win %: share of every other team\'s score you beat each week<br>Season PPG: average points per game<br>Recent PPG: average of the last N weeks<br>Record: win % in actual matchups<br>Ties in rating break on season PPG</div></div>'
    +'<div><p class="p" style="padding:0 0 6px">Adjust the weights to see how the order moves. Changes apply immediately and stay in this browser.</p>'
    +S('ap','All-play win %',0,5,0.5)+S('ppg','Season PPG',0,5,0.5)+S('form','Recent PPG',0,5,0.5)+S('rec','Record',0,5,0.5)+S('win','Recent window (weeks)',2,5,1)+'</div></div>'
-   +'<div class="note">The Old # column on the rankings tab shows the original formula: ordinal ranks for record (up to 3x), all-play wins, consistency (from week 3) and PPG, without roster strength.</div></div>';
+   +'</div>';
 }
 function vData(){
   var T=state.teams, h='<div class="panel dt"><div class="tools"><button class="btn pri" id="addBtn">Add team</button><button class="btn" id="exportBtn">Show data as text</button><button class="btn" id="resetBtn">Reset to published data</button><span class="sub">Edits save in this browser only. Send updates to Claude to publish them for everyone.</span></div>'
@@ -733,11 +981,12 @@ function vData(){
 function render(keepData){
   var _y=window.scrollY;
   cache={}; var last=lastWeek(); if(!asof||asof>last) asof=last;
-  renderChips(); renderPodium(asof);
+  renderChips(); renderSummary(asof);
   document.getElementById('tabs').innerHTML=TABS.map(function(t){ return '<button role="tab" data-tab="'+t[0]+'" aria-selected="'+(tab===t[0])+'">'+t[1]+'</button>'; }).join('');
   var v=document.getElementById('view');
   if (tab==='data'){ if(!keepData) v.innerHTML=vData(); return; }
   v.innerHTML = tab==='rank'?vRank(asof):tab==='match'?vMatch(asof):tab==='sched'?vSched():tab==='trend'?vTrend(asof):tab==='outlook'?vOutlook(asof):tab==='comm'?vComm():tab==='scores'?vScores(asof):vMethod();
+  tcDom();
   window.scrollTo(0,_y);
 }
 document.addEventListener('click',function(e){
